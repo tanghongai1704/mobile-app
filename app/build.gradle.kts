@@ -10,6 +10,9 @@ tasks.named("check") {
     dependsOn(rootProject.tasks.named("verifyArchitecture"))
 }
 
+// Low-RAM demo machines can pass -Ponespace.minify=false to skip R8.
+val onespaceMinify = (project.findProperty("onespace.minify") as String?)?.toBooleanStrictOrNull() ?: true
+
 android {
     namespace = "com.example.onespace"
     compileSdk {
@@ -32,7 +35,7 @@ android {
             // A store release would use its own upload key here.
             signingConfig = signingConfigs.getByName("debug")
             optimization {
-                enable = true
+                enable = onespaceMinify
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }

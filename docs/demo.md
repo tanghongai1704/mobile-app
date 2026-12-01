@@ -12,7 +12,7 @@ APK ra ở `app/build/outputs/apk/release/app-release.apk`; build bản nào th�
 ```bash
 scripts/build_demo_apks.sh
 # điện thoại qua USB: ONESPACE_API_URL=http://127.0.0.1:8080/v1/ scripts/build_demo_apks.sh
-# máy ít RAM: thêm ONESPACE_GRADLE_ARGS='-Dorg.gradle.jvmargs=-Xmx768m -Pkotlin.daemon.jvmargs=-Xmx256m'
+# máy ít RAM: ONESPACE_GRADLE_ARGS='-Dorg.gradle.jvmargs=-Xmx512m -Pkotlin.daemon.jvmargs=-Xmx128m -Ponespace.minify=false'
 ```
 
 Debug/Android Studio vẫn dùng backend giả mặc định; muốn debug với server thì `./gradlew :app:installDebug -Ponespace.apiBaseUrl=...`.
