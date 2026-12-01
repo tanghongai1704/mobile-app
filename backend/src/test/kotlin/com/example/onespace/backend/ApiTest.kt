@@ -151,6 +151,31 @@ class ApiTest {
         assertEquals(1, client.get("/v1/me/points") { bearerAuth(token) }.body<PointsDto>().entries.size)
     }
 
+    @Test fun `spend events reduce the balance and cannot overdraw`() = api { client ->
+        val token = client.signIn()
+        val earn = EventDto(eventId = "evt-earn", source = "game", amount = 50, missionType = "PLAY")
+        assertEquals(50, client.post("/v1/me/events") { bearerAuth(token); contentType(ContentType.Application.Json); setBody(earn) }
+            .body<PointsDto>().balance)
+
+        val spend = EventDto(eventId = "evt-buy", source = "spend:shop_hat", amount = -30)
+        repeat(2) {
+            val points = client.post("/v1/me/events") { bearerAuth(token); contentType(ContentType.Application.Json); setBody(spend) }
+                .body<PointsDto>()
+            assertEquals(20, points.balance)
+        }
+        val entries = client.get("/v1/me/points") { bearerAuth(token) }.body<PointsDto>().entries
+        assertEquals(2, entries.size)
+        assertTrue(entries.any { it.amount == -30 && it.source == "spend:shop_hat" })
+
+        val overdraft = client.post("/v1/me/events") {
+            bearerAuth(token); contentType(ContentType.Application.Json)
+            setBody(EventDto(eventId = "evt-over", source = "spend:shop_ring", amount = -100))
+        }
+        assertEquals(HttpStatusCode.BadRequest, overdraft.status)
+        assertEquals(ErrorCode.INSUFFICIENT_POINTS, overdraft.body<ErrorEnvelope>().error.code)
+        assertEquals(20, client.get("/v1/me/points") { bearerAuth(token) }.body<PointsDto>().balance)
+    }
+
     @Test fun `progress is versioned and listed since a timestamp`() = api { client ->
         val token = client.signIn()
         val first = client.put("/v1/me/progress/v1") { bearerAuth(token); contentType(ContentType.Application.Json); setBody(ProgressUpdate(1000)) }

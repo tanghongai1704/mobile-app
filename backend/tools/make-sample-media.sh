@@ -19,7 +19,7 @@ for kind, f in (("video", "videos.json"), ("audio", "tracks.json")):
         items = items[:limit]
     for item in items:
         print(kind, item["id"])
-' "$COUNT")
+' "$COUNT" | tr -d '\r')
 i=0
 while read -r kind id; do
   i=$((i + 1))

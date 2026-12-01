@@ -51,7 +51,7 @@ Chọn backend lúc build (cờ `BuildConfig.USE_FAKE_BACKEND`):
 
 **Đồng bộ** (`core/sync`, chỉ khi dùng server thật và đã đăng nhập): `SyncWorker` (WorkManager, cần mạng, retry backoff) chạy mỗi giờ, khi mở app, sau khi đăng nhập và sau khi sửa playlist. Mỗi lượt `SyncEngine`:
 
-1. gửi outbox `pending_events` lên `POST /me/events` (mỗi event có `eventId` tạo trên máy nên gửi lại không cộng điểm hai lần);
+1. gửi outbox `pending_events` lên `POST /me/events` (mỗi event có `eventId` tạo trên máy nên gửi lại không cộng điểm hai lần; event mua đồ có `amount` âm và source `spend:*` nên số dư server khớp máy);
 2. lấy `GET /me/missions/today`, tiến độ nhiệm vụ chỉ tăng;
 3. đẩy/kéo vị trí xem video qua `/me/progress`;
 4. đồng bộ playlist qua `/me/playlists` có `version`; gặp `409 VERSION_CONFLICT` thì gộp hai danh sách (giữ thứ tự trên máy trước) và ghi lại trên version mới của server.
@@ -78,7 +78,7 @@ Không đặt `DB_URL` thì server dùng H2 file `./data/onespace` (chế độ 
 |---|---|
 | Nội dung | `GET /v1/catalog/videos`, `/v1/catalog/tracks`, `/v1/news/articles` (`?page=&limit=`, tối đa 50), `/v1/news/articles/{id}` |
 | Xác thực | `POST /v1/auth/otp` (204; mã in ra log server, demo là 123456, hết hạn 5 phút, sai 5 lần → 429, tối đa 5 mã/giờ), `/verify`, `/login` (tự đăng ký nếu mới, bcrypt), `/refresh` (xoay vòng token), `/logout` |
-| Cá nhân (Bearer) | `GET/POST /v1/me/playlists`, `PUT/DELETE /v1/me/playlists/{id}` (409 nếu version cũ), `GET /v1/me/progress?since=`, `PUT /v1/me/progress/{itemId}`, `GET /v1/me/missions/today`, `POST /v1/me/events`, `GET /v1/me/points` |
+| Cá nhân (Bearer) | `GET/POST /v1/me/playlists`, `PUT/DELETE /v1/me/playlists/{id}` (409 nếu version cũ), `GET /v1/me/progress?since=`, `PUT /v1/me/progress/{itemId}`, `GET /v1/me/missions/today`, `POST /v1/me/events` (amount dương để cộng, âm với source `spend:*` để trừ; eventId chống cộng lặp), `GET /v1/me/points` |
 
 Token chỉ lưu dạng SHA-256 trong bảng `sessions`; access token sống 1 giờ, refresh token 30 ngày.
 
@@ -104,7 +104,7 @@ Video/nhạc dùng ExoPlayer phát sample stream thật, có controls, music doc
 
 **Gián đoạn**: rút tai nghe hoặc có cuộc gọi thì video và giọng đọc TTS tạm dừng (bấm Phát để tiếp tục); nhạc tự nhường và tự phát lại theo audio focus.
 
-**Chưa có**: gửi OTP qua SMS/email thật (server chỉ ghi mã ra log), CDN và chuyển mã video thật (server phục vụ file tĩnh), đồng bộ điểm tiêu/cửa hàng/thú cưng (chỉ lưu trên máy), đăng nhập Google, khôi phục vị trí đọc tin sau khi tiến trình bị huỷ.
+**Chưa có**: gửi OTP qua SMS/email thật (server chỉ ghi mã ra log), CDN và chuyển mã video thật (server phục vụ file tĩnh), đồng bộ trạng thái cửa hàng/thú cưng (điểm tiêu đã vào ledger server, nhưng vật phẩm/pet vẫn local), đăng nhập Google, khôi phục vị trí đọc tin sau khi tiến trình bị huỷ.
 
 ## Build
 

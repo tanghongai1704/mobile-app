@@ -31,7 +31,11 @@ class RoomPointRepository(
     override suspend fun spend(amount: Int, description: String): Boolean {
         val current = dao.total()
         if (current < amount) return false
-        dao.insert(PointEntryEntity(source = "spend:$description", amount = -amount, timestamp = System.currentTimeMillis()))
+        val now = System.currentTimeMillis()
+        val source = "spend:$description"
+        dao.insert(PointEntryEntity(source = source, amount = -amount, timestamp = now))
+        // The server keeps the same ledger: a negative event keeps its balance equal to the device.
+        database.pendingEventDao().insert(PendingEventEntity(newEventId(), source, -amount, missionType = null, createdAt = now))
         return true
     }
 }

@@ -142,6 +142,7 @@ object ApiErrorCode {
     const val NOT_FOUND = "NOT_FOUND"
     const val VERSION_CONFLICT = "VERSION_CONFLICT"
     const val RATE_LIMITED = "RATE_LIMITED"
+    const val INSUFFICIENT_POINTS = "INSUFFICIENT_POINTS"
     const val SERVER_ERROR = "SERVER_ERROR"
 }
 

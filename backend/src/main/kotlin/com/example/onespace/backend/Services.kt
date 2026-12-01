@@ -395,13 +395,21 @@ class MeService(
     /** Idempotent by `eventId`: a retried event returns the current balance without counting twice. */
     fun postEvent(userId: String, event: EventDto): PointsDto = transaction(db) {
         if (event.eventId.isBlank() || event.eventId.length > 64) throw ApiError(400, ErrorCode.INVALID_PARAMS, "eventId 1-64 ký tự", mapOf("field" to "eventId"))
-        if (event.amount !in 0..MAX_EVENT_POINTS) throw ApiError(400, ErrorCode.INVALID_PARAMS, "amount 0..$MAX_EVENT_POINTS", mapOf("field" to "amount"))
+        // Spends are ledger entries too, so the server-computed balance matches the device total.
+        val isSpend = event.source.startsWith("spend:")
+        val limit = if (isSpend) MAX_SPEND_POINTS else MAX_EVENT_POINTS
+        if (event.amount !in (if (isSpend) -limit else 0)..limit) {
+            throw ApiError(400, ErrorCode.INVALID_PARAMS, "amount không hợp lệ", mapOf("field" to "amount"))
+        }
         val type = event.missionType?.uppercase()
         if (type != null && DEFAULT_MISSIONS.none { it.first == type }) {
             throw ApiError(400, ErrorCode.INVALID_PARAMS, "missionType phải là LISTEN, READ hoặc PLAY", mapOf("field" to "missionType"))
         }
         val seen = PointEntries.selectAll().where { PointEntries.eventId eq event.eventId }.singleOrNull()
         if (seen == null) {
+            if (event.amount < 0 && pointsOf(userId).balance + event.amount < 0) {
+                throw ApiError(400, ErrorCode.INSUFFICIENT_POINTS, "Không đủ điểm để chi", mapOf("field" to "amount"))
+            }
             PointEntries.insert {
                 it[PointEntries.userId] = userId; it[eventId] = event.eventId; it[sourceName] = event.source.take(60)
                 it[amount] = event.amount; it[createdAt] = now()
@@ -438,6 +446,7 @@ class MeService(
 
     companion object {
         const val MAX_EVENT_POINTS = 100
+        const val MAX_SPEND_POINTS = 1000
         val DEFAULT_MISSIONS = listOf(
             // Same three missions as the app (RoomMissionRepository) so both sides agree on progress.
             Triple("LISTEN", "Nghe 1 bài nhạc", 1),

@@ -30,7 +30,7 @@ Emulator dùng IP `10.0.2.2`. Điện thoại thật có hai cách:
    DB_URL=jdbc:postgresql://localhost:5432/onespace DB_USER=onespace DB_PASSWORD=onespace \
    MEDIA_DIR=media PUBLIC_BASE_URL=http://10.0.2.2:8080 ../gradlew -p . run
    ```
-   Không có Docker/Postgres thì bỏ `DB_URL/DB_USER/DB_PASSWORD`: server dùng H2 file `backend/data/onespace`. Luôn đặt `PUBLIC_BASE_URL=http://10.0.2.2:8080` khi có media local, nếu không emulator sẽ cố tải từ `localhost`.
+   Không có Docker/Postgres thì bỏ `DB_URL/DB_USER/DB_PASSWORD`: server dùng H2 file `backend/data/onespace`. Luôn đặt `PUBLIC_BASE_URL=http://10.0.2.2:8080` khi có media local, nếu không emulator sẽ cố tải từ `localhost`. Media nằm trong `backend/media/` và **không commit** (gitignore); máy demo khác cần chạy lại script sinh media.
    Kiểm tra: `curl http://localhost:8080/health` trả `ok`; `curl "http://localhost:8080/v1/catalog/videos?limit=1"` trả JSON với `hasMore: true` (DB có 50 video).
 2. Build + cài APK (bản server mặc định):
    ```bash
@@ -64,7 +64,7 @@ Emulator dùng IP `10.0.2.2`. Điện thoại thật có hai cách:
 | 3:00 | Tài khoản → Danh sách phát → Phát playlist trộn | Hàng đợi chạy lần lượt; đến bài báo thì đọc rồi tự chuyển |
 | 3:40 | Trò chơi → 2048 vài nước → tắt hẳn app → mở lại | Ván dở lưu trong Room, khôi phục sau khi tiến trình bị huỷ |
 | 4:20 | Bật chế độ máy bay (hoặc Cài đặt → Mô phỏng mất mạng) → tab Tin, Nhạc, phát bài đã tải | Offline-first: UI đọc Room, mạng chỉ làm mới cache; tệp tải về phát không cần mạng |
-| 5:00 | *(Bản server)* Tắt chế độ máy bay → terminal: `select source, amount from point_entries;` và `select name, version from playlists;` | Đồng bộ: outbox event idempotent theo eventId; playlist có version, xung đột 409 được gộp |
+| 5:00 | *(Bản server)* Tắt chế độ máy bay → terminal: `select source, amount from point_entries;` và `select name, version from playlists;` | Đồng bộ: outbox event idempotent theo eventId; điểm tiêu ghi âm trong ledger; playlist có version, xung đột 409 được gộp |
 | 5:40 | Mở `docs/` hoặc slide kiến trúc | Module/tầng, verifyArchitecture chặn phụ thuộc sai |
 
 Nếu dùng bản offline, bỏ dòng 5:00 và nói: "bản này dùng backend giả cùng hợp đồng API; server thật nằm trong thư mục `backend/`" (có thể mở `backend/src/main/resources/db/migration/V1__init.sql` cho xem schema).
