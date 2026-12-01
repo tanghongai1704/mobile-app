@@ -56,6 +56,7 @@ fun NavGraphBuilder.newsGraph(
             }
             val quizAnswers by vm.quizAnswers.collectAsStateWithLifecycle()
             val downloads by vm.downloads.collectAsStateWithLifecycle()
+            val readingPositions by vm.readingPositions.collectAsStateWithLifecycle()
             CatalogContent(state) { articles ->
                 val article = articles.find { it.id == id }
                 // F-NEWS-12: remember the reading so it can float over other tabs.
@@ -65,6 +66,8 @@ fun NavGraphBuilder.newsGraph(
                 ArticleScreen(
                     article = article,
                     related = articles,
+                    readingPositions = readingPositions,
+                    onReadingPositionChange = { index, offset -> vm.saveReadingPosition(id, index, offset) },
                     saved = id in savedIds,
                     downloaded = id in downloads,
                     onToggleDownload = {

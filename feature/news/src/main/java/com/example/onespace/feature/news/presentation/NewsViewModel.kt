@@ -8,6 +8,7 @@ import com.example.onespace.domain.news.model.TtsState
 import com.example.onespace.domain.news.repository.NewsRepository
 import com.example.onespace.domain.news.repository.TtsEngine
 import com.example.onespace.domain.session.model.MissionType
+import com.example.onespace.domain.session.repository.ReadingPosition
 import com.example.onespace.domain.session.usecase.TrackMissionAction
 import com.example.onespace.domain.news.usecase.ListenArticle
 import com.example.onespace.domain.news.usecase.PauseTts
@@ -33,7 +34,7 @@ internal class NewsViewModel @Inject constructor(
     getNews: NewsRepository,
     observeSaved: ObserveSavedArticles,
     private val toggleBookmarkUseCase: ToggleBookmark,
-    preferences: com.example.onespace.domain.session.repository.SessionPreferencesRepository,
+    private val preferences: com.example.onespace.domain.session.repository.SessionPreferencesRepository,
     private val listenArticle: ListenArticle,
     private val pointRepository: com.example.onespace.domain.session.repository.PointRepository,
     private val downloadedContent: com.example.onespace.domain.session.repository.DownloadedContentRepository,
@@ -61,6 +62,15 @@ internal class NewsViewModel @Inject constructor(
     /** F-NEWS-01: onboarding topics put matching categories first. */
     val selectedTopics = preferences.preferences.map { it.selectedTopics }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** F-NEWS-11: null means DataStore has not produced its first value yet. */
+    val readingPositions: StateFlow<Map<String, ReadingPosition>?> =
+        preferences.preferences.map { it.readingPositions }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun saveReadingPosition(articleId: String, index: Int, offset: Int) {
+        viewModelScope.launch { preferences.setReadingPosition(articleId, index, offset) }
+    }
 
     /** Bookmarks come straight from the persisted repository, so they survive restarts. */
     val savedIds: StateFlow<Set<String>> = observeSaved()

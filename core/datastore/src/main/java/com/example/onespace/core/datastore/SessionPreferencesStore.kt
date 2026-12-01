@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.onespace.domain.session.MediaConflictRule
 import com.example.onespace.domain.session.Section
 import com.example.onespace.domain.session.repository.Language
+import com.example.onespace.domain.session.repository.ReadingPosition
 import com.example.onespace.domain.session.repository.SessionPreferences
 import com.example.onespace.domain.session.repository.SessionPreferencesRepository
 import com.example.onespace.domain.session.repository.ThemeMode
@@ -51,6 +52,7 @@ class SessionPreferencesStore @Inject constructor(@ApplicationContext private va
         val STREAK_REMINDER = booleanPreferencesKey("streak_reminder")
         val QUIET_HOURS = booleanPreferencesKey("quiet_hours")
         val GAME_SOUND_VOLUME = floatPreferencesKey("game_sound_volume")
+        val READING_POSITIONS = stringSetPreferencesKey("reading_positions")
     }
 
     override val preferences: Flow<SessionPreferences> = context.sessionDataStore.data.map {
@@ -74,7 +76,8 @@ class SessionPreferencesStore @Inject constructor(@ApplicationContext private va
             notificationsEnabled = it[Keys.NOTIFICATIONS] ?: false,
             streakReminder = it[Keys.STREAK_REMINDER] ?: true,
             quietHours = it[Keys.QUIET_HOURS] ?: true,
-            gameSoundVolume = (it[Keys.GAME_SOUND_VOLUME] ?: 1f).coerceIn(0f, 1f)
+            gameSoundVolume = (it[Keys.GAME_SOUND_VOLUME] ?: 1f).coerceIn(0f, 1f),
+            readingPositions = ReadingPositionCodec.decode(it[Keys.READING_POSITIONS] ?: emptySet())
         )
     }
 
@@ -114,6 +117,13 @@ class SessionPreferencesStore @Inject constructor(@ApplicationContext private va
     override suspend fun setQuietHours(enabled: Boolean) = set { it[Keys.QUIET_HOURS] = enabled }
     override suspend fun setGameSoundVolume(volume: Float) =
         set { it[Keys.GAME_SOUND_VOLUME] = volume.coerceIn(0f, 1f) }
+
+    override suspend fun setReadingPosition(articleId: String, index: Int, offset: Int) = set {
+        val current = it[Keys.READING_POSITIONS] ?: emptySet()
+        it[Keys.READING_POSITIONS] = ReadingPositionCodec.withPosition(
+            current, articleId, ReadingPosition(index, offset)
+        )
+    }
 
     private suspend fun set(block: (MutablePreferences) -> Unit) {
         context.sessionDataStore.edit(block)

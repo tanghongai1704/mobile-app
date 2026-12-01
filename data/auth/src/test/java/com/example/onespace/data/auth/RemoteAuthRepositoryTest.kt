@@ -156,5 +156,6 @@ class RemoteAuthRepositoryTest {
         override suspend fun setStreakReminder(enabled: Boolean) = Unit
         override suspend fun setQuietHours(enabled: Boolean) = Unit
         override suspend fun setGameSoundVolume(volume: Float) = Unit
+        override suspend fun setReadingPosition(articleId: String, index: Int, offset: Int) = Unit
     }
 }

@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.Flow
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 enum class Language { VI, EN }
 
+/** F-NEWS-11: where the reader left an article (LazyColumn index + pixel offset). */
+data class ReadingPosition(val index: Int, val offset: Int)
+
 data class SessionPreferences(
     val lastSection: Section = Section.HOME,
     val lastTrackId: String? = null,
@@ -36,7 +39,9 @@ data class SessionPreferences(
     val streakReminder: Boolean = true,
     val quietHours: Boolean = true,
     /** F-GAME-13: game SFX volume, 0 (off) to 1 (full); ducks itself under music. */
-    val gameSoundVolume: Float = 1f
+    val gameSoundVolume: Float = 1f,
+    /** F-NEWS-11: per-article reading position, keyed by article id. */
+    val readingPositions: Map<String, ReadingPosition> = emptyMap()
 )
 
 /** Cross-launch session memory: restore point, remembered rules and user toggles. */
@@ -60,4 +65,5 @@ interface SessionPreferencesRepository {
     suspend fun setStreakReminder(enabled: Boolean)
     suspend fun setQuietHours(enabled: Boolean)
     suspend fun setGameSoundVolume(volume: Float)
+    suspend fun setReadingPosition(articleId: String, index: Int, offset: Int)
 }

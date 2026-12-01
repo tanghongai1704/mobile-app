@@ -88,7 +88,7 @@ Material 3 light/dark theme "Blue Calm" (xanh dịu, seed `#3B82F6`, bảng màu
 
 Video/nhạc dùng ExoPlayer phát sample stream thật, có controls, music dock và conflict policy. Nhạc chạy nền qua `MusicPlaybackService` (Media3 `MediaSessionService`): điều khiển trên thông báo, màn hình khoá và tai nghe Bluetooth, tự dừng khi rút tai nghe.
 
-**Tin tức offline-first**: màn Tin đọc từ bảng Room `news_articles`; mỗi lần mở feed app tải lại qua `NewsApi` rồi ghi đè cache. Mất mạng vẫn đọc được tin đã tải; cache rỗng thì hiện lỗi kèm nút "Thử lại". Video và nhạc theo cùng cách với bảng `catalog_items`.
+**Tin tức offline-first**: màn Tin đọc từ bảng Room `news_articles`; mỗi lần mở feed app tải lại qua `NewsApi` rồi ghi đè cache. Mất mạng vẫn đọc được tin đã tải; cache rỗng thì hiện lỗi kèm nút "Thử lại". Vị trí đọc từng bài được lưu vào DataStore (index + offset) nên mở lại sau khi tiến trình bị huỷ vẫn đúng chỗ. Video và nhạc theo cùng cách với bảng `catalog_items`.
 
 **Siêu playlist**: một playlist chứa cả video, bài hát và bài báo (thêm bài báo bằng nút "Thêm vào danh sách phát" trong trình đọc). Khi phát, các mục chạy lần lượt; đến bài báo thì TTS đọc to rồi tự chuyển sang mục kế; mỗi lúc chỉ một nguồn tiếng. Floating video là cửa sổ nhỏ (224dp) kéo đặt ở bất kỳ đâu, tự dính mép trái/phải khi thả và nhớ vị trí qua các tab. Room lưu progress/watchlist/điểm/nhiệm vụ; DataStore lưu settings/phiên, tin đã lưu, playlist, avatar và khung avatar.
 
@@ -104,7 +104,7 @@ Video/nhạc dùng ExoPlayer phát sample stream thật, có controls, music doc
 
 **Gián đoạn**: rút tai nghe hoặc có cuộc gọi thì video và giọng đọc TTS tạm dừng (bấm Phát để tiếp tục); nhạc tự nhường và tự phát lại theo audio focus.
 
-**Chưa có**: gửi OTP qua SMS/email thật (server chỉ ghi mã ra log), CDN và chuyển mã video thật (server phục vụ file tĩnh), đồng bộ trạng thái cửa hàng/thú cưng (điểm tiêu đã vào ledger server, nhưng vật phẩm/pet vẫn local), đăng nhập Google, khôi phục vị trí đọc tin sau khi tiến trình bị huỷ.
+**Chưa có**: gửi OTP qua SMS/email thật (server chỉ ghi mã ra log), CDN và chuyển mã video thật (server phục vụ file tĩnh), đồng bộ trạng thái cửa hàng/thú cưng (điểm tiêu đã vào ledger server, nhưng vật phẩm/pet vẫn local), đăng nhập Google.
 
 ## Build
 

@@ -44,6 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.onespace.core.designsystem.*
 import com.example.onespace.domain.news.model.Article
+import com.example.onespace.domain.session.repository.ReadingPosition
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -173,11 +175,13 @@ private fun newsLook(category: String, topics: TopicGradients): Pair<androidx.co
 }
 
 /** Reading view: everything is the article. Identity is in the top bar ("← News"). */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
 internal fun ArticleScreen(
     article: Article?,
     related: List<Article> = emptyList(),
+    readingPositions: Map<String, ReadingPosition>? = null,
+    onReadingPositionChange: (Int, Int) -> Unit = { _, _ -> },
     saved: Boolean,
     ttsState: com.example.onespace.domain.news.model.TtsState = com.example.onespace.domain.news.model.TtsState(),
     onListen: () -> Unit = {},
@@ -207,11 +211,30 @@ internal fun ArticleScreen(
     val msgExtracted = tr("Đã đọc bài báo thành MP3 và lưu vào thư viện Nhạc (Từ video của bạn)", "Article read aloud and saved to your Music library (From your videos)")
     val msgExtractedDemo = tr("Máy chưa có giọng đọc tiếng Việt nên đã lưu âm thanh mẫu vào thư viện Nhạc", "No Vietnamese voice on this device, so a sample audio was saved to your Music library")
     var readCounted by rememberSaveable(article.id) { mutableStateOf(false) }
+    var restoredReadingPosition by rememberSaveable(article.id) { mutableStateOf(false) }
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(
         fontSize = MaterialTheme.typography.bodyLarge.fontSize * fontScale,
         lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * fontScale
     )
     val quizListState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // F-NEWS-11: restore once DataStore has delivered the persisted map, then keep saving
+    // the scroll position so process death does not send the reader back to the top.
+    androidx.compose.runtime.LaunchedEffect(article.id, readingPositions) {
+        if (!restoredReadingPosition && readingPositions != null) {
+            readingPositions[article.id]?.let { saved ->
+                if (saved.index > 0 || saved.offset > 0) {
+                    quizListState.scrollToItem(saved.index, saved.offset)
+                }
+            }
+            restoredReadingPosition = true
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(article.id, quizListState, restoredReadingPosition) {
+        if (!restoredReadingPosition) return@LaunchedEffect
+        androidx.compose.runtime.snapshotFlow {
+            quizListState.firstVisibleItemIndex to quizListState.firstVisibleItemScrollOffset
+        }.debounce(400).collect { (index, offset) -> onReadingPositionChange(index, offset) }
+    }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Save confirmation rides a snackbar at the bottom of the reader,
     // like the floating video's "Đã lưu vào Xem sau".
