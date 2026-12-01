@@ -37,8 +37,9 @@ fun interface OfflineSimulation {
 const val FAKE_API_BASE_URL = "https://api.onespace.app/v1/"
 
 /**
- * Which backend the app talks to, fixed at build time (`-Ponespace.apiBaseUrl=...`, see README).
- * The fake backend is the default so the app runs without a server.
+ * Which backend the app talks to, fixed at build time (see `core/network/build.gradle.kts`):
+ * debug builds use the in-process fake backend; release demo builds use the real server unless
+ * `-Ponespace.offline=true` was passed. `-Ponespace.apiBaseUrl=...` overrides the server URL.
  */
 object BackendConfig {
     val useFakeBackend: Boolean = BuildConfig.USE_FAKE_BACKEND

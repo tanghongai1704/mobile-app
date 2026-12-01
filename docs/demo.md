@@ -1,30 +1,57 @@
 # Kịch bản demo OneSpace
 
-Thời lượng khoảng 6 phút. Có hai bản APK (release, R8, khoảng 6 MB, ký bằng khoá debug để cài thẳng):
+Thời lượng khoảng 6 phút. Build release mặc định nói chuyện với server thật; có thêm bản offline dự phòng (release, R8, ký bằng khoá debug để cài thẳng):
 
 | Bản | Build | Khi nào dùng |
 |---|---|---|
-| Offline (backend giả) | `./gradlew :app:assembleRelease` | Mặc định. Cài là chạy, không cần server; mọi tính năng trừ đồng bộ tài khoản. |
-| Server | `./gradlew :app:assembleRelease -Ponespace.apiBaseUrl=http://<IP-máy-chạy-server>:8080/v1/` | Khi có laptop chạy server cùng mạng với điện thoại/emulator. |
+| Server (mặc định) | `./gradlew :app:assembleRelease` | Trỏ `http://10.0.2.2:8080/v1/` (emulator). Đổi host bằng `-Ponespace.apiBaseUrl=http://<IP>:8080/v1/`. |
+| Offline (backend giả) | `./gradlew :app:assembleRelease -Ponespace.offline=true` | Cài là chạy, không cần server; mọi tính năng trừ đồng bộ tài khoản. |
 
-APK ra ở `app/build/outputs/apk/release/app-release.apk`; build bản nào thì đổi tên ngay (`onespace-offline.apk`, `onespace-server.apk`) vì hai lần build ghi cùng một file.
+APK ra ở `app/build/outputs/apk/release/app-release.apk`; build bản nào thì đổi tên ngay (`onespace-offline.apk`, `onespace-server.apk`) vì hai lần build ghi cùng một file. Hoặc build sẵn cả hai vào `demo-apk/`:
 
-Emulator dùng IP `10.0.2.2`. Điện thoại thật dùng IP LAN của laptop (ví dụ `192.168.1.20`); khi đó thêm IP này vào `app/src/main/res/xml/network_security_config.xml` (HTTP chỉ được phép tới các địa chỉ liệt kê ở đó) rồi build lại.
+```bash
+scripts/build_demo_apks.sh
+# điện thoại qua USB: ONESPACE_API_URL=http://127.0.0.1:8080/v1/ scripts/build_demo_apks.sh
+```
+
+Debug/Android Studio vẫn dùng backend giả mặc định; muốn debug với server thì `./gradlew :app:installDebug -Ponespace.apiBaseUrl=...`.
+
+Emulator dùng IP `10.0.2.2`. Điện thoại thật có hai cách:
+- **USB (khuyến nghị)**: `adb reverse tcp:8080 tcp:8080`, build với `-Ponespace.apiBaseUrl=http://127.0.0.1:8080/v1/` — không cần sửa file cấu hình mạng.
+- **Wi-Fi**: dùng IP LAN của laptop (ví dụ `192.168.1.20`); thêm IP này vào `app/src/main/res/xml/network_security_config.xml` (HTTP chỉ được phép tới các địa chỉ liệt kê ở đó) rồi build lại.
 
 ## Chuẩn bị (trước giờ demo)
 
 1. Server (bỏ qua nếu dùng bản offline):
    ```bash
    cd backend
-   docker compose up -d
-   tools/make-sample-media.sh media 5
+   docker compose up -d                 # PostgreSQL; bỏ qua nếu dùng H2 mặc định
+   tools/make-sample-media.sh media 5   # hoặc tools/make-sample-media-docker.sh; "all" để sinh cả bộ
    DB_URL=jdbc:postgresql://localhost:5432/onespace DB_USER=onespace DB_PASSWORD=onespace \
-   MEDIA_DIR=media PUBLIC_BASE_URL=http://<IP>:8080 ../gradlew -p . run
+   MEDIA_DIR=media PUBLIC_BASE_URL=http://10.0.2.2:8080 ../gradlew -p . run
    ```
-   Kiểm tra: `curl http://<IP>:8080/health` trả `ok`; mở `http://<IP>:8080/v1/catalog/videos?limit=1` từ trình duyệt điện thoại.
-2. Cài APK, mở app một lần, đi qua onboarding, đăng nhập `demo@onespace.vn` / `secret1` (lần đầu server tự tạo tài khoản).
-3. Tải sẵn 1 bài hát (nút tải trong trình phát) để demo offline.
-4. Mở sẵn một tab terminal với `psql` (hoặc trình duyệt tới `/v1/me/points` kèm token) để cho xem dữ liệu phía server.
+   Không có Docker/Postgres thì bỏ `DB_URL/DB_USER/DB_PASSWORD`: server dùng H2 file `backend/data/onespace`. Luôn đặt `PUBLIC_BASE_URL=http://10.0.2.2:8080` khi có media local, nếu không emulator sẽ cố tải từ `localhost`.
+   Kiểm tra: `curl http://localhost:8080/health` trả `ok`; `curl "http://localhost:8080/v1/catalog/videos?limit=1"` trả JSON với `hasMore: true` (DB có 50 video).
+2. Build + cài APK (bản server mặc định):
+   ```bash
+   ./gradlew :app:assembleRelease
+   adb install -r app/build/outputs/apk/release/app-release.apk
+   ```
+3. Mở app, đi qua onboarding, đăng nhập (ô mặc định là Số điện thoại):
+   - SĐT: `0901234567` / `secret1` (lần đầu server tự tạo tài khoản), hoặc
+   - email: chuyển tab **Email**, dùng `demo@onespace.vn` / `secret1`.
+   - OTP demo là `123456`; server chỉ ghi mã ra log, không gửi SMS.
+4. Tải sẵn 1 bài hát (nút tải trong trình phát) để demo offline.
+5. Mở sẵn terminal để xem dữ liệu server:
+   ```bash
+   cd backend
+   docker compose exec db psql -U onespace -d onespace -c "select type, count(*) from content_items group by type;"
+   docker compose exec db psql -U onespace -d onespace -c "select source, amount from point_entries order by id desc limit 10;"
+   docker compose exec db psql -U onespace -d onespace -c "select name, version from playlists;"
+   ```
+   Nếu dùng H2 hoặc không có psql, dùng `curl http://localhost:8080/v1/me/points -H "Authorization: Bearer <token>"` sau khi lấy token từ app/log.
+
+   Reset DB khi cần diễn lại từ đầu: `tools/reset-demo.sh` (xoá H2 + volume Postgres), rồi chạy server lại để Flyway seed lại.
 
 ## Kịch bản
 
@@ -46,5 +73,6 @@ Nếu dùng bản offline, bỏ dòng 5:00 và nói: "bản này dùng backend g
 
 - **Mất Wi-Fi ở phòng demo**: dùng bản offline. Nội dung mẫu và backend giả nằm trong app; video/nhạc mẫu cần mạng, trừ bài đã tải về.
 - **Server không kết nối được**: app vẫn chạy từ cache Room; event nằm trong outbox và tự gửi khi có lại mạng. Chuyển sang bản offline nếu danh sách trống.
+- **OTP bị giới hạn 5 mã/giờ**: dùng đăng nhập mật khẩu (`demo@onespace.vn` / `secret1`), hoặc khởi động lại server để reset challenge/rate-limit trong bộ nhớ.
 - **Điện thoại không có giọng tiếng Việt**: TTS phát bản âm thanh mẫu (đã ghi trong README); nói rõ đây là giới hạn của máy, không phải lỗi luồng.
 - **Muốn cho xem xung đột 409**: sửa playlist bằng `curl -X PUT .../v1/me/playlists/<id>` với `version` hiện tại, rồi thêm một bài vào cùng playlist trên điện thoại; log server hiện `409 Conflict` rồi `200 OK`, playlist trên server chứa cả hai thay đổi.

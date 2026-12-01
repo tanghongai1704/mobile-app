@@ -11,7 +11,7 @@ Ba layer Presentation–Domain–Data dùng MVVM/UDF; có 23 Gradle module leaf 
 - **domain:** Kotlin/JVM thuần; package theo auth/video/music/news/games/session. Models, contracts, policies và use cases cần thiết.
 - **data:video/music/news/games/auth:** repository implementations, mapping và source orchestration. Chỉ app chọn factory trả domain interface.
 - **core:common/designsystem/session:** shared presentation types, design tokens/components và coordinator cho phiên nội dung.
-- **core:media/database/datastore/network/sync:** Android/media/storage adapters; network chứa Retrofit/OkHttp, refresh token và backend giả (`FakeApiInterceptor`, chỉ bật khi không có `onespace.apiBaseUrl`); sync chạy `ReminderWorker` cho nhắc nhiệm vụ và `SyncWorker`/`SyncEngine` đồng bộ outbox event, nhiệm vụ, tiến độ và playlist (409 → gộp) với server thật. VideoSurface là phần hiển thị platform trong media adapter.
+- **core:media/database/datastore/network/sync:** Android/media/storage adapters; network chứa Retrofit/OkHttp, refresh token và backend giả (`FakeApiInterceptor`, bật ở build debug hoặc release `-Ponespace.offline=true`); sync chạy `ReminderWorker` cho nhắc nhiệm vụ và `SyncWorker`/`SyncEngine` đồng bộ outbox event, nhiệm vụ, tiến độ và playlist (409 → gộp) với server thật. VideoSurface là phần hiển thị platform trong media adapter.
 
 Core là nhóm module theo vai trò, không phải layer thứ tư. Feature không import feature khác hoặc data implementation; Domain không phụ thuộc Android/framework/implementation. Xem matrix dependency đầy đủ ở Section 4.3.2.
 
@@ -48,7 +48,7 @@ Screens → UI callback/ViewModel → Domain use case/policy → Domain contract
 
 SessionCoordinator là Activity-scoped ViewModel adapter trong core:session, khác authentication session. Nó không điều hướng và không gọi feature ViewModel khác. SessionPolicy là luật Kotlin thuần. MediaSessionPort là contract. MediaPlaybackCoordinator thực thi engine và phát playback truth. Floating/dock trong app nhận state; không tự tạo player.
 
-AuthRepository (`RemoteAuthRepository` ở data:auth) gọi `AuthApi`; request/verify/password/guest/sign-out đi qua use cases. Token lưu trong `SecureTokenStore` (AES-GCM, khoá Android Keystore); DataStore ghi email/guest mode atomically. Email null khác với signed-out nhờ guestMode. Phía server hiện là `AuthFakeRoute` (mã 123456, không gửi SMS/email thật).
+AuthRepository (`RemoteAuthRepository` ở data:auth) gọi `AuthApi`; request/verify/password/guest/sign-out đi qua use cases. Token lưu trong `SecureTokenStore` (AES-GCM, khoá Android Keystore); DataStore ghi email/guest mode atomically. Email null khác với signed-out nhờ guestMode. Server thật nằm ở `backend/` (OTP 5 phút, bcrypt, token hash); build offline dùng `AuthFakeRoute` cùng hợp đồng (mã 123456, không gửi SMS/email thật).
 
 ## Runtime đã có và giới hạn
 

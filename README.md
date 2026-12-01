@@ -1,6 +1,6 @@
 # OneSpace
 
-Ứng dụng giải trí Android (Jetpack Compose) gộp Video, Music, News và Games. App shell, feature, domain, data và core là Gradle module riêng (23 module). Video, nhạc, tin tức và tài khoản đi qua API (Retrofit/OkHttp) theo hợp đồng `/v1`. Mặc định app dùng backend giả chạy ngay trong app (không cần server); khi build với `-Ponespace.apiBaseUrl=...` app nói chuyện với server thật trong [`backend/`](backend) (Ktor + PostgreSQL) và đồng bộ điểm, nhiệm vụ, tiến độ xem, playlist.
+Ứng dụng giải trí Android (Jetpack Compose) gộp Video, Music, News và Games. App shell, feature, domain, data và core là Gradle module riêng (23 module). Video, nhạc, tin tức và tài khoản đi qua API (Retrofit/OkHttp) theo hợp đồng `/v1`. Build debug dùng backend giả chạy ngay trong app; build release demo mặc định nói chuyện với server thật trong [`backend/`](backend) (Ktor + PostgreSQL/H2) và đồng bộ điểm, nhiệm vụ, tiến độ xem, playlist. `-Ponespace.offline=true` tạo bản offline (backend giả) dự phòng.
 
 ## Cấu trúc
 
@@ -36,7 +36,7 @@ Không có dependency feature → feature/data. Screens nhận state/callback, g
 
 System splash → đọc phiên → onboarding / auth / main. Main có năm nested tab graphs giữ back stack và Account graph riêng. Mọi route dùng Kotlin Serialization và Navigation Compose typed API. Feature khai báo graph và phát callbacks; app/OneSpaceAppState thực thi điều hướng. Catalog/auth dùng graph-scoped ViewModel qua graph-entry provider, feature không nhận NavController.
 
-Auth gọi `AuthApi` (`/auth/otp`, `/auth/verify`, `/auth/login`, `/auth/logout`) qua Retrofit/OkHttp. Chưa có server nên `FakeApiInterceptor` đóng vai backend: OTP luôn là **123456**, hết hạn sau 5 phút, sai 5 lần phải gửi lại mã; đăng nhập mật khẩu cần ít nhất 6 ký tự. Không có SMS/email thật. Access/refresh token được mã hoá AES-GCM bằng khoá Android Keystore trước khi lưu. Guest mode lưu trên thiết bị; đăng xuất trở lại Auth và giữ interests.
+Auth gọi `AuthApi` (`/auth/otp`, `/auth/verify`, `/auth/login`, `/auth/logout`) qua Retrofit/OkHttp. Với build offline, `FakeApiInterceptor` đóng vai backend: OTP luôn là **123456**, hết hạn sau 5 phút, sai 5 lần phải gửi lại mã; đăng nhập mật khẩu cần ít nhất 6 ký tự. Không có SMS/email thật. Access/refresh token được mã hoá AES-GCM bằng khoá Android Keystore trước khi lưu. Guest mode lưu trên thiết bị; đăng xuất trở lại Auth và giữ interests.
 
 ## Network và backend
 
@@ -44,8 +44,8 @@ Auth gọi `AuthApi` (`/auth/otp`, `/auth/verify`, `/auth/login`, `/auth/logout`
 
 Chọn backend lúc build (cờ `BuildConfig.USE_FAKE_BACKEND`):
 
-- **Backend giả (mặc định)**: `FakeApiInterceptor` là interceptor cuối chuỗi OkHttp, mỗi module data đăng ký route của mình (`@IntoSet FakeRoute` trong `app/di`). Nó trả JSON đúng hợp đồng và vẫn ném lỗi mạng khi thiết bị mất kết nối hoặc khi bật **Cài đặt → Mô phỏng mất mạng**. Không có dữ liệu `/me` nên không đồng bộ.
-- **Server thật**: `./gradlew :app:installDebug -Ponespace.apiBaseUrl=http://10.0.2.2:8080/v1/` (10.0.2.2 là máy chạy emulator). Repository, ViewModel và UI giữ nguyên; chỉ OkHttp bỏ interceptor giả. HTTP không mã hoá chỉ được phép tới 10.0.2.2/localhost (`network_security_config.xml`).
+- **Backend giả (debug mặc định, hoặc release với `-Ponespace.offline=true`)**: `FakeApiInterceptor` là interceptor cuối chuỗi OkHttp, mỗi module data đăng ký route của mình (`@IntoSet FakeRoute` trong `app/di`). Nó trả JSON đúng hợp đồng và vẫn ném lỗi mạng khi thiết bị mất kết nối hoặc khi bật **Cài đặt → Mô phỏng mất mạng**. Không có dữ liệu `/me` nên không đồng bộ.
+- **Server thật**: build release mặc định trỏ `http://10.0.2.2:8080/v1/` (10.0.2.2 là máy chạy emulator). Đổi host bằng `-Ponespace.apiBaseUrl=...`; debug vẫn dùng fake trừ khi truyền cờ này. Repository, ViewModel và UI giữ nguyên; chỉ OkHttp bỏ interceptor giả. HTTP không mã hoá chỉ được phép tới 10.0.2.2/localhost (`network_security_config.xml`).
 
 **Offline-first**: video, nhạc và tin đều đọc từ Room (`catalog_items`, `news_articles`); mỗi lần mở feed app tải lại qua API rồi ghi vào Room. Mất mạng vẫn xem danh sách đã tải; cache rỗng mới hiện lỗi.
 
@@ -62,12 +62,17 @@ Chọn backend lúc build (cờ `BuildConfig.USE_FAKE_BACKEND`):
 cd backend
 docker compose up -d                       # PostgreSQL 16 (tuỳ chọn; mặc định server dùng file H2)
 tools/make-sample-media.sh media 5         # tuỳ chọn: media mẫu bằng ffmpeg, phục vụ ở /media
+#   không có ffmpeg: tools/make-sample-media-docker.sh media 5
+#   cả bộ 50 video + 50 audio: tools/make-sample-media.sh media all
 DB_URL=jdbc:postgresql://localhost:5432/onespace DB_USER=onespace DB_PASSWORD=onespace \
 MEDIA_DIR=media PUBLIC_BASE_URL=http://10.0.2.2:8080 ../gradlew -p . run
-../gradlew -p . test                        # 8 test API (H2 in-memory)
+../gradlew -p . test                        # test API (H2 in-memory)
+tools/reset-demo.sh                         # xoá DB demo; lần chạy sau Flyway seed lại
 ```
 
-Không đặt `DB_URL` thì server dùng H2 file `./data/onespace` (chế độ PostgreSQL), không cần cài gì. Lần chạy đầu Flyway tạo 9 bảng (`V1__init.sql`: users, sessions, content_items, quiz_questions, playlists, playlist_items, point_entries, daily_missions, progress) và nạp 50 video, 50 bài hát, 50 bài báo kèm quiz từ `resources/seed`. Mục nào có file `MEDIA_DIR/video/<id>.mp4` hoặc `MEDIA_DIR/audio/<id>.mp3` thì URL trỏ về `/media` của server (thay cho CDN); còn lại giữ URL mẫu công khai.
+PowerShell: đặt `$env:DB_URL`, `$env:MEDIA_DIR`, `$env:PUBLIC_BASE_URL` trước khi chạy `..\gradlew.bat -p . run`.
+
+Không đặt `DB_URL` thì server dùng H2 file `./data/onespace` (chế độ PostgreSQL), không cần cài gì. Lần chạy đầu Flyway tạo 9 bảng (`V1__init.sql`: users, sessions, content_items, quiz_questions, playlists, playlist_items, point_entries, daily_missions, progress) và nạp 50 video, 50 bài hát, 50 bài báo kèm quiz từ `resources/seed`. Mục nào có file `MEDIA_DIR/video/<id>.mp4` hoặc `MEDIA_DIR/audio/<id>.mp3` thì URL trỏ về `/media` của server (thay cho CDN); còn lại giữ URL mẫu công khai. Khi có media local, đặt `PUBLIC_BASE_URL=http://10.0.2.2:8080` để emulator tải được (server in cảnh báo nếu để `localhost`).
 
 | Nhóm | Endpoint |
 |---|---|
@@ -110,6 +115,9 @@ Mở root bằng Android Studio, Sync Gradle, chọn run configuration **OneSpac
 ```powershell
 .\gradlew.bat verifyArchitecture
 .\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest --max-workers=1
+# APK demo: release mặc định trỏ server http://10.0.2.2:8080/v1/; thêm -Ponespace.offline=true cho bản offline
+.\gradlew.bat :app:assembleRelease --max-workers=1
+.\gradlew.bat :app:assembleRelease -Ponespace.offline=true --max-workers=1
 .\gradlew.bat :domain:test :core:session:testDebugUnitTest :data:auth:testDebugUnitTest --max-workers=1
 # Network, tin offline-first, auth qua API giả, đồng bộ và migration Room 5→7
 .\gradlew.bat :core:network:testDebugUnitTest :data:news:testDebugUnitTest :core:sync:testDebugUnitTest :app:testDebugUnitTest --tests "*DatabaseMigrationTest" --max-workers=1
