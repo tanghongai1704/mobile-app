@@ -19,9 +19,16 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable data class QuizQuestionDto(val question: String, val options: List<String>, val answerIndex: Int)
 
+/** A row of the "Tin liên quan" rail in an article detail response. */
+@Serializable data class ArticleSummaryDto(
+    val id: String, val title: String, val category: String, val readTime: String, val summary: String = ""
+)
+
 @Serializable data class ArticleDto(
     val id: String, val title: String, val category: String, val readTime: String, val body: String,
-    val publishedAt: Long = 0, val quiz: List<QuizQuestionDto> = emptyList()
+    val publishedAt: Long = 0, val quiz: List<QuizQuestionDto> = emptyList(),
+    // Table 62: the feed carries a summary + source; the detail adds same-category stories.
+    val summary: String = "", val source: String = "OneSpace", val related: List<ArticleSummaryDto> = emptyList()
 )
 
 @Serializable data class OtpRequest(val identity: String)

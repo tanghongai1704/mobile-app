@@ -57,6 +57,9 @@ fun main() {
     val config = ServerConfig.fromEnv()
     val db = Db.init(config.db)
     log.info("OneSpace API on http://0.0.0.0:${config.port}/v1 (db=${config.db.url.substringBefore(';')}, media=${config.mediaDir.absolutePath})")
+    if (config.mediaDir.isDirectory && config.publicBaseUrl.contains("localhost")) {
+        log.warn("PUBLIC_BASE_URL=${config.publicBaseUrl} is not reachable from the Android emulator; use http://10.0.2.2:${config.port}")
+    }
     embeddedServer(Netty, port = config.port, host = "0.0.0.0") {
         module(
             catalog = CatalogService(db, config.publicBaseUrl + "/media", config.mediaDir),

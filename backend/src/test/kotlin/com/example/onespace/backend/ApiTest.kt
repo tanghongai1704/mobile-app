@@ -46,9 +46,20 @@ class ApiTest {
         assertEquals(10, last.items.size)
         assertFalse(last.hasMore)
         assertEquals(50, client.get("/v1/catalog/tracks?limit=50").body<PageDto<TrackDto>>().items.size)
+        // Table 62: the feed carries id/title/summary/source/publishedAt, plus the quiz so the
+        // app can run it offline from its Room cache.
+        val feed = client.get("/v1/news/articles?limit=50").body<PageDto<ArticleDto>>().items
+        assertEquals(50, feed.size)
+        assertTrue(feed.all { it.quiz.isNotEmpty() })
+        assertTrue(feed.all { it.summary.isNotBlank() && it.source == "OneSpace" })
+        assertTrue(feed.all { it.related.isEmpty() })
         val article = client.get("/v1/news/articles/n1").body<ArticleDto>()
         assertTrue(article.quiz.isNotEmpty())
+        assertTrue(article.summary.isNotBlank())
         assertTrue('\n' in article.body)
+        assertTrue(article.related.isNotEmpty())
+        assertTrue(article.related.none { it.id == article.id })
+        assertTrue(article.related.all { it.category == article.category })
     }
 
     @Test fun `bad params and unknown ids use the error envelope`() = api { client ->
@@ -89,6 +100,15 @@ class ApiTest {
         assertEquals(HttpStatusCode.OK, refreshed.status)
         val reused = client.post("/v1/auth/refresh") { contentType(ContentType.Application.Json); setBody(RefreshRequest(token.refreshToken)) }
         assertEquals(HttpStatusCode.Unauthorized, reused.status)
+    }
+
+    /** Table 61 has separate phone/e-mail columns; a phone login must keep the number as identity. */
+    @Test fun `phone login keeps the phone identity`() = api { client ->
+        val token = client.post("/v1/auth/login") {
+            contentType(ContentType.Application.Json); setBody(LoginRequest("0901234567", "secret1"))
+        }.body<TokenDto>()
+        assertEquals("0901234567", token.user.identity)
+        assertEquals("0901234567", token.user.name)
     }
 
     @Test fun `me endpoints need a bearer token`() = api { client ->

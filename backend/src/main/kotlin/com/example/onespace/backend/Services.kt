@@ -6,6 +6,7 @@ import org.jetbrains.exposed.sql.ResultRow
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.greater
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.neq
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
@@ -82,24 +83,49 @@ class CatalogService(private val db: Database, private val mediaBaseUrl: String,
         )
     }
 
-    fun articles(page: Int, limit: Int) = page("news", page, limit) { toArticle(it, withQuiz = false) }
+    // The feed carries the quiz so the app can run an article's quiz offline from its Room cache.
+    fun articles(page: Int, limit: Int) = page("news", page, limit) { toArticle(it, withQuiz = true) }
 
     fun article(id: String): ArticleDto = transaction(db) {
         val row = ContentItems.selectAll().where { (ContentItems.id eq id) and (ContentItems.type eq "news") }.singleOrNull()
             ?: throw ApiError(404, ErrorCode.NOT_FOUND, "Không tìm thấy bài viết $id")
-        toArticle(row, withQuiz = true)
+        toArticle(row, withQuiz = true, withRelated = true)
     }
 
-    private fun toArticle(r: ResultRow, withQuiz: Boolean): ArticleDto {
+    private fun toArticle(r: ResultRow, withQuiz: Boolean, withRelated: Boolean = false): ArticleDto {
         val quiz = if (!withQuiz) emptyList() else QuizQuestions.selectAll().where { QuizQuestions.itemId eq r[ContentItems.id] }
             .orderBy(QuizQuestions.position).map {
                 QuizQuestionDto(it[QuizQuestions.question], listJson.decodeFromString(it[QuizQuestions.options]), it[QuizQuestions.answerIndex])
             }
+        val body = r[ContentItems.body].orEmpty()
         return ArticleDto(
             id = r[ContentItems.id], title = r[ContentItems.title], category = r[ContentItems.category].orEmpty(),
-            readTime = r[ContentItems.readTime].orEmpty(), body = r[ContentItems.body].orEmpty(),
-            publishedAt = r[ContentItems.publishedAt], quiz = quiz
+            readTime = r[ContentItems.readTime].orEmpty(), body = body,
+            publishedAt = r[ContentItems.publishedAt], quiz = quiz,
+            summary = summaryOf(body), source = "OneSpace",
+            related = if (withRelated) relatedTo(r) else emptyList()
         )
+    }
+
+    /** First paragraph, short enough for a feed card ("summary" in Table 62). */
+    private fun summaryOf(body: String): String =
+        body.substringBefore("\n\n").replace('\n', ' ').trim().let {
+            if (it.length > 200) it.take(197).trimEnd() + "…" else it
+        }
+
+    /** Detail responses add up to three same-category stories without their full text. */
+    private fun relatedTo(r: ResultRow): List<ArticleSummaryDto> {
+        val category = r[ContentItems.category].orEmpty()
+        if (category.isBlank()) return emptyList()
+        return ContentItems.selectAll().where {
+            (ContentItems.type eq "news") and (ContentItems.category eq category) and (ContentItems.id neq r[ContentItems.id])
+        }.orderBy(ContentItems.sortOrder to SortOrder.ASC).limit(3).map {
+            val text = it[ContentItems.body].orEmpty()
+            ArticleSummaryDto(
+                id = it[ContentItems.id], title = it[ContentItems.title], category = it[ContentItems.category].orEmpty(),
+                readTime = it[ContentItems.readTime].orEmpty(), summary = summaryOf(text)
+            )
+        }
     }
 }
 
