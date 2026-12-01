@@ -1,6 +1,6 @@
 # Kịch bản demo OneSpace
 
-Thời lượng khoảng 6 phút. Build release mặc định nói chuyện với server thật; có thêm bản offline dự phòng (release, R8, ký bằng khoá debug để cài thẳng):
+Thời lượng khoảng 6 phút. Build release mặc định nói chuyện với server thật; có thêm bản offline dự phòng (ký bằng khoá debug để cài thẳng). R8 chỉ bật khi build bình thường (~6 MB); máy ít RAM dùng `-Ponespace.minify=false` (~19 MB).
 
 | Bản | Build | Khi nào dùng |
 |---|---|---|
@@ -12,7 +12,7 @@ APK ra ở `app/build/outputs/apk/release/app-release.apk`; build bản nào th�
 ```bash
 scripts/build_demo_apks.sh
 # điện thoại qua USB: ONESPACE_API_URL=http://127.0.0.1:8080/v1/ scripts/build_demo_apks.sh
-# máy ít RAM: ONESPACE_GRADLE_ARGS='-Dorg.gradle.jvmargs=-Xmx512m -Pkotlin.daemon.jvmargs=-Xmx128m -Ponespace.minify=false'
+# máy ít RAM: ONESPACE_GRADLE_ARGS='-Dorg.gradle.jvmargs=-Xmx1024m -Pkotlin.daemon.jvmargs=-Xmx128m -Ponespace.minify=false'
 ```
 
 Debug/Android Studio vẫn dùng backend giả mặc định; muốn debug với server thì `./gradlew :app:installDebug -Ponespace.apiBaseUrl=...`.

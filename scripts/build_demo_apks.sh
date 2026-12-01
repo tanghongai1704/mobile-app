@@ -5,7 +5,7 @@
 # Usage: scripts/build_demo_apks.sh [OUTPUT_DIR]
 # Override the server URL with: ONESPACE_API_URL=http://<host>:8080/v1/ scripts/build_demo_apks.sh
 # Low-RAM machine:
-#   ONESPACE_GRADLE_ARGS='-Dorg.gradle.jvmargs=-Xmx512m -Pkotlin.daemon.jvmargs=-Xmx128m -Ponespace.minify=false' \
+#   ONESPACE_GRADLE_ARGS='-Dorg.gradle.jvmargs=-Xmx1024m -Pkotlin.daemon.jvmargs=-Xmx128m -Ponespace.minify=false' \
 #     scripts/build_demo_apks.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
