@@ -74,6 +74,8 @@ internal class RemoteAuthRepository(
         ApiErrorCode.OTP_EXPIRED -> AuthError.CODE_EXPIRED
         ApiErrorCode.OTP_INVALID -> AuthError.INVALID_CODE
         ApiErrorCode.RATE_LIMITED -> AuthError.TOO_MANY_ATTEMPTS
+        // POST /auth/login answers 401 when the password does not match the stored hash.
+        ApiErrorCode.UNAUTHORIZED -> AuthError.WRONG_PASSWORD
         ApiErrorCode.INVALID_PARAMS ->
             if (details["field"] == "password") AuthError.WEAK_PASSWORD else AuthError.INVALID_EMAIL
         else -> AuthError.UNAVAILABLE

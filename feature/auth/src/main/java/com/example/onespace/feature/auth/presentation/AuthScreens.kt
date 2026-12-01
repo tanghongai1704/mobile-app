@@ -193,7 +193,7 @@ internal fun VerifyCodeScreen(
 ) {
     var code by rememberSaveable(email) { mutableStateOf("") }
     var resent by rememberSaveable { mutableStateOf(false) }
-    // Phone accounts travel under an in-app address; show the number instead.
+    // Legacy phone sessions used "<number>@phone.onespace"; the API now stores the raw number.
     val display = if (email.endsWith("@phone.onespace"))
         "0" + email.removeSuffix("@phone.onespace") else email
     Column(

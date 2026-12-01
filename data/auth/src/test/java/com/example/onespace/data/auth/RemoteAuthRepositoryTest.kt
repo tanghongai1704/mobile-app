@@ -10,7 +10,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import com.example.onespace.core.network.ApiException
 import com.example.onespace.core.network.api.AuthApi
+import com.example.onespace.core.network.api.LoginRequest
+import com.example.onespace.core.network.api.OtpRequest
+import com.example.onespace.core.network.api.RefreshRequest
+import com.example.onespace.core.network.api.TokenDto
+import com.example.onespace.core.network.api.VerifyRequest
 import com.example.onespace.core.network.fake.FakeApiInterceptor
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -50,6 +56,22 @@ class RemoteAuthRepositoryTest {
         online = false
         assertEquals(AuthError.UNAVAILABLE, error(auth.signInWithPassword("a@example.com", "secret1")))
         assertFalse(auth.session.first().hasAccess)
+    }
+
+    /** The real /auth/login answers 401 for a wrong password; the UI must say so, not "offline". */
+    @Test fun wrongPasswordIsReportedAsSuch() = runBlocking {
+        val refusing = object : AuthApi {
+            override suspend fun requestOtp(body: OtpRequest) = Unit
+            override suspend fun verify(body: VerifyRequest): TokenDto =
+                throw ApiException(401, "UNAUTHORIZED", "Sai mật khẩu")
+            override suspend fun login(body: LoginRequest): TokenDto =
+                throw ApiException(401, "UNAUTHORIZED", "Sai mật khẩu")
+            override suspend fun refresh(body: RefreshRequest): TokenDto =
+                throw ApiException(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn")
+            override suspend fun logout() = Unit
+        }
+        val repository = RemoteAuthRepository(refusing, prefs, tokens)
+        assertEquals(AuthError.WRONG_PASSWORD, error(repository.signInWithPassword("a@example.com", "secret2")))
     }
 
     @Test fun correctCodeCreatesPersistedSessionAndCannotBeReused() = runBlocking {

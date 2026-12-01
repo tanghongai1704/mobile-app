@@ -7,12 +7,16 @@ import com.example.onespace.domain.auth.repository.AuthRepository
 class RequestSignInCode(private val repository: AuthRepository) {
     suspend operator fun invoke(email: String): Result<Unit> {
         val normalized = email.trim().lowercase()
-        if (!EMAIL.matches(normalized)) return Result.failure(AuthException(AuthError.INVALID_EMAIL))
+        // The same endpoint serves an e-mail address or a phone number (Table 62).
+        if (!EMAIL.matches(normalized) && !PHONE.matches(normalized)) {
+            return Result.failure(AuthException(AuthError.INVALID_EMAIL))
+        }
         return repository.requestCode(normalized)
     }
 
     private companion object {
         val EMAIL = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+        val PHONE = Regex("^\\+?[0-9]{9,12}$")
     }
 }
 

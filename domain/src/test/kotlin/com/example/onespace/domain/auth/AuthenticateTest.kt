@@ -24,6 +24,14 @@ class AuthenticateTest {
         assertEquals("a@example.com", repository.email)
     }
 
+    /** Table 62: /auth/otp serves either an e-mail address or a phone number. */
+    @Test fun phoneNumberRequestsAChallengeAsIs() = runBlocking {
+        assertTrue(RequestSignInCode(repository)(" 0901234567 ").isSuccess)
+        assertEquals("0901234567", repository.email)
+        assertTrue(VerifySignInCode(repository)("0901234567", "123456").isSuccess)
+        assertEquals("0901234567", repository.email)
+    }
+
     @Test fun malformedCodesNeverReachTheRepository() = runBlocking {
         for (code in listOf("", "12345", "1234567", "abcdef")) {
             assertTrue(VerifySignInCode(repository)("a@example.com", code).isFailure)

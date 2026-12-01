@@ -66,7 +66,7 @@ data class AccountGamificationState(
     val gameBadges: List<com.example.onespace.domain.games.badge.BadgeStatus> = emptyList()
 )
 
-/** Phone accounts travel under an in-app address; show the number instead. */
+/** Legacy phone sessions used "<number>@phone.onespace"; the API now stores the raw number. */
 @Composable
 internal fun displayIdentity(identity: String?): String =
     if (identity != null && identity.endsWith("@phone.onespace"))

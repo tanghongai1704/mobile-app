@@ -47,8 +47,8 @@ internal class AuthViewModel @Inject constructor(
         _uiState.update { it.copy(error = null) }
     }
 
-    /** Stable in-app address so the demo backend can key a phone account. */
-    private fun pseudoEmail(digits: String) = digits + "@phone.onespace"
+    /** The API accepts a phone number directly and stores it in `users.phone` (Table 61). */
+    private fun phoneIdentity(digits: String) = digits
 
     /** F-COM-01: phone + password signs in directly, no OTP round-trip. */
     fun signInWithPhonePassword(password: String) = submit {
@@ -61,7 +61,7 @@ internal class AuthViewModel @Inject constructor(
             _uiState.update { it.copy(error = "Mật khẩu cần ít nhất 6 ký tự") }
             return@submit
         }
-        signIn(pseudoEmail(digits), password).fold(
+        signIn(phoneIdentity(digits), password).fold(
             onSuccess = { },
             onFailure = ::showError
         )
@@ -88,10 +88,10 @@ internal class AuthViewModel @Inject constructor(
             _uiState.update { it.copy(error = "Số điện thoại không hợp lệ") }
             return@submit
         }
-        // The code must be verified under the same key it was issued to.
-        val pseudo = pseudoEmail(digits)
-        requestCode(pseudo).fold(
-            onSuccess = { _uiState.update { it.copy(codeSentTo = pseudo) } },
+        // The code must be verified under the same identity it was issued to.
+        val identity = phoneIdentity(digits)
+        requestCode(identity).fold(
+            onSuccess = { _uiState.update { it.copy(codeSentTo = identity) } },
             onFailure = ::showError
         )
     }
@@ -133,10 +133,11 @@ internal class AuthViewModel @Inject constructor(
 
     private fun showError(error: Throwable) {
         val message = when ((error as? AuthException)?.reason) {
-            AuthError.INVALID_EMAIL -> "Email chưa hợp lệ — kiểm tra lại giúp mình nhé."
+            AuthError.INVALID_EMAIL -> "Email hoặc số điện thoại chưa hợp lệ — kiểm tra lại giúp mình nhé."
             AuthError.INVALID_CODE -> "Mã xác thực chưa đúng. Nhập 6 chữ số, mã demo là 123456."
             AuthError.CODE_EXPIRED -> "Mã đã hết hạn. Vui lòng gửi lại mã."
             AuthError.TOO_MANY_ATTEMPTS -> "Bạn đã thử quá nhiều lần. Vui lòng gửi lại mã."
+            AuthError.WRONG_PASSWORD -> "Mật khẩu chưa đúng."
             AuthError.WEAK_PASSWORD -> "Mật khẩu cần ít nhất 6 ký tự."
             else -> "Chưa thể đăng nhập. Vui lòng thử lại."
         }
