@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>OneSpace – screenshot validation</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:24px;background:#f7f8fb;color:#1b1b1f}
+h1{margin:0 0 4px} h2{margin-top:32px} p{color:#555;max-width:980px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:12px}
+.card{background:#fff;border-radius:14px;overflow:hidden;text-decoration:none;color:#1b1b1f;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column}
+.card img{width:100%;height:auto;display:block;background:#eee}
+.card span{padding:10px 12px;font-size:14px;font-weight:600}
+.note{background:#eef4ff;border-left:4px solid #3b82f6;padding:12px 16px;border-radius:8px;max-width:980px}
+</style></head><body>
+<h1>OneSpace – screenshot validation</h1>
+<p class="note">Bộ ảnh này gồm 2 nguồn: <b>app/</b> là ảnh render hiện tại của source code bằng Robolectric screenshot tests (light theme, fake backend, đủ màn hình); <b>server/</b> là ảnh chụp từ emulator khi chạy với backend thật + media local. Không dùng ảnh theme cũ trong docs/screenshots.</p>
+<h2>App – current source (Robolectric, light)</h2><div class="grid"><a class="card" href="app/01-onboarding-welcome.png" target="_blank"><img loading="lazy" src="app/01-onboarding-welcome.png" alt="Onboarding Welcome"><span>Onboarding Welcome</span></a>
+<a class="card" href="app/02-onboarding-topics.png" target="_blank"><img loading="lazy" src="app/02-onboarding-topics.png" alt="Onboarding Topics"><span>Onboarding Topics</span></a>
+<a class="card" href="app/03-login.png" target="_blank"><img loading="lazy" src="app/03-login.png" alt="Login"><span>Login</span></a>
+<a class="card" href="app/04-home.png" target="_blank"><img loading="lazy" src="app/04-home.png" alt="Home"><span>Home</span></a>
+<a class="card" href="app/05-home-feed.png" target="_blank"><img loading="lazy" src="app/05-home-feed.png" alt="Home Feed"><span>Home Feed</span></a>
+<a class="card" href="app/06-video.png" target="_blank"><img loading="lazy" src="app/06-video.png" alt="Video"><span>Video</span></a>
+<a class="card" href="app/07-music.png" target="_blank"><img loading="lazy" src="app/07-music.png" alt="Music"><span>Music</span></a>
+<a class="card" href="app/08-now-playing.png" target="_blank"><img loading="lazy" src="app/08-now-playing.png" alt="Now Playing"><span>Now Playing</span></a>
+<a class="card" href="app/09-news.png" target="_blank"><img loading="lazy" src="app/09-news.png" alt="News"><span>News</span></a>
+<a class="card" href="app/10-games.png" target="_blank"><img loading="lazy" src="app/10-games.png" alt="Games"><span>Games</span></a>
+<a class="card" href="app/11-account.png" target="_blank"><img loading="lazy" src="app/11-account.png" alt="Account"><span>Account</span></a>
+<a class="card" href="app/12-account-pet.png" target="_blank"><img loading="lazy" src="app/12-account-pet.png" alt="Account Pet"><span>Account Pet</span></a>
+<a class="card" href="app/13-article.png" target="_blank"><img loading="lazy" src="app/13-article.png" alt="Article"><span>Article</span></a>
+<a class="card" href="app/14-article-actions.png" target="_blank"><img loading="lazy" src="app/14-article-actions.png" alt="Article Actions"><span>Article Actions</span></a>
+<a class="card" href="app/15-settings.png" target="_blank"><img loading="lazy" src="app/15-settings.png" alt="Settings"><span>Settings</span></a>
+<a class="card" href="app/16-settings-more.png" target="_blank"><img loading="lazy" src="app/16-settings-more.png" alt="Settings More"><span>Settings More</span></a>
+<a class="card" href="app/17-notifications.png" target="_blank"><img loading="lazy" src="app/17-notifications.png" alt="Notifications"><span>Notifications</span></a>
+<a class="card" href="app/18-downloads.png" target="_blank"><img loading="lazy" src="app/18-downloads.png" alt="Downloads"><span>Downloads</span></a>
+<a class="card" href="app/19-wrapped.png" target="_blank"><img loading="lazy" src="app/19-wrapped.png" alt="Wrapped"><span>Wrapped</span></a>
+<a class="card" href="app/20-floating-default.png" target="_blank"><img loading="lazy" src="app/20-floating-default.png" alt="Floating Default"><span>Floating Default</span></a>
+<a class="card" href="app/21-floating-controls.png" target="_blank"><img loading="lazy" src="app/21-floating-controls.png" alt="Floating Controls"><span>Floating Controls</span></a>
+<a class="card" href="app/22-floating-dragged.png" target="_blank"><img loading="lazy" src="app/22-floating-dragged.png" alt="Floating Dragged"><span>Floating Dragged</span></a>
+<a class="card" href="app/23-floating-other-tab.png" target="_blank"><img loading="lazy" src="app/23-floating-other-tab.png" alt="Floating Other Tab"><span>Floating Other Tab</span></a>
+<a class="card" href="app/24-games-hub.png" target="_blank"><img loading="lazy" src="app/24-games-hub.png" alt="Games Hub"><span>Games Hub</span></a>
+<a class="card" href="app/25-2048-start.png" target="_blank"><img loading="lazy" src="app/25-2048-start.png" alt="2048 Start"><span>2048 Start</span></a>
+<a class="card" href="app/26-2048-playing.png" target="_blank"><img loading="lazy" src="app/26-2048-playing.png" alt="2048 Playing"><span>2048 Playing</span></a>
+<a class="card" href="app/27-ttt-start.png" target="_blank"><img loading="lazy" src="app/27-ttt-start.png" alt="Ttt Start"><span>Ttt Start</span></a>
+<a class="card" href="app/28-ttt-hard.png" target="_blank"><img loading="lazy" src="app/28-ttt-hard.png" alt="Ttt Hard"><span>Ttt Hard</span></a>
+<a class="card" href="app/29-home-search.png" target="_blank"><img loading="lazy" src="app/29-home-search.png" alt="Home Search"><span>Home Search</span></a>
+<a class="card" href="app/30-music-menu.png" target="_blank"><img loading="lazy" src="app/30-music-menu.png" alt="Music Menu"><span>Music Menu</span></a>
+<a class="card" href="app/31-music-detail.png" target="_blank"><img loading="lazy" src="app/31-music-detail.png" alt="Music Detail"><span>Music Detail</span></a>
+<a class="card" href="app/32-record-mode.png" target="_blank"><img loading="lazy" src="app/32-record-mode.png" alt="Record Mode"><span>Record Mode</span></a>
+<a class="card" href="app/33-queue.png" target="_blank"><img loading="lazy" src="app/33-queue.png" alt="Queue"><span>Queue</span></a>
+<a class="card" href="app/34-split-2048.png" target="_blank"><img loading="lazy" src="app/34-split-2048.png" alt="Split 2048"><span>Split 2048</span></a>
+<a class="card" href="app/35-split-snake.png" target="_blank"><img loading="lazy" src="app/35-split-snake.png" alt="Split Snake"><span>Split Snake</span></a>
+<a class="card" href="app/36-settings-vi.png" target="_blank"><img loading="lazy" src="app/36-settings-vi.png" alt="Settings Vi"><span>Settings Vi</span></a>
+<a class="card" href="app/37-settings-en.png" target="_blank"><img loading="lazy" src="app/37-settings-en.png" alt="Settings En"><span>Settings En</span></a>
+<a class="card" href="app/38-home-en.png" target="_blank"><img loading="lazy" src="app/38-home-en.png" alt="Home En"><span>Home En</span></a>
+<a class="card" href="app/39-video-en.png" target="_blank"><img loading="lazy" src="app/39-video-en.png" alt="Video En"><span>Video En</span></a>
+<a class="card" href="app/40-music-en.png" target="_blank"><img loading="lazy" src="app/40-music-en.png" alt="Music En"><span>Music En</span></a>
+<a class="card" href="app/41-news-en.png" target="_blank"><img loading="lazy" src="app/41-news-en.png" alt="News En"><span>News En</span></a>
+<a class="card" href="app/42-games-en.png" target="_blank"><img loading="lazy" src="app/42-games-en.png" alt="Games En"><span>Games En</span></a>
+<a class="card" href="app/43-2048-en.png" target="_blank"><img loading="lazy" src="app/43-2048-en.png" alt="2048 En"><span>2048 En</span></a>
+<a class="card" href="app/44-ttt-en.png" target="_blank"><img loading="lazy" src="app/44-ttt-en.png" alt="Ttt En"><span>Ttt En</span></a>
+<a class="card" href="app/45-account-en.png" target="_blank"><img loading="lazy" src="app/45-account-en.png" alt="Account En"><span>Account En</span></a></div>
+<h2>Real backend – emulator + server</h2><div class="grid"><a class="card" href="server/01-onboarding.png" target="_blank"><img loading="lazy" src="server/01-onboarding.png" alt="Onboarding"><span>Onboarding</span></a>
+<a class="card" href="server/02-onboarding-topics.png" target="_blank"><img loading="lazy" src="server/02-onboarding-topics.png" alt="Onboarding Topics"><span>Onboarding Topics</span></a>
+<a class="card" href="server/03-login-filled.png" target="_blank"><img loading="lazy" src="server/03-login-filled.png" alt="Login Filled"><span>Login Filled</span></a>
+<a class="card" href="server/04-home.png" target="_blank"><img loading="lazy" src="server/04-home.png" alt="Home"><span>Home</span></a>
+<a class="card" href="server/05-video-player.png" target="_blank"><img loading="lazy" src="server/05-video-player.png" alt="Video Player"><span>Video Player</span></a>
+<a class="card" href="server/06-floating-music.png" target="_blank"><img loading="lazy" src="server/06-floating-music.png" alt="Floating Music"><span>Floating Music</span></a>
+<a class="card" href="server/07-news-feed.png" target="_blank"><img loading="lazy" src="server/07-news-feed.png" alt="News Feed"><span>News Feed</span></a>
+<a class="card" href="server/08-article.png" target="_blank"><img loading="lazy" src="server/08-article.png" alt="Article"><span>Article</span></a>
+<a class="card" href="server/09-quiz.png" target="_blank"><img loading="lazy" src="server/09-quiz.png" alt="Quiz"><span>Quiz</span></a>
+<a class="card" href="server/10-related.png" target="_blank"><img loading="lazy" src="server/10-related.png" alt="Related"><span>Related</span></a>
+<a class="card" href="server/11-games.png" target="_blank"><img loading="lazy" src="server/11-games.png" alt="Games"><span>Games</span></a>
+<a class="card" href="server/12-account.png" target="_blank"><img loading="lazy" src="server/12-account.png" alt="Account"><span>Account</span></a>
+<a class="card" href="server/13-music-library.png" target="_blank"><img loading="lazy" src="server/13-music-library.png" alt="Music Library"><span>Music Library</span></a></div>
+</body></html>
