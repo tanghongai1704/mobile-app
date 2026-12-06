@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>OneSpace – Kịch bản demo cuối kỳ</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 12mm 13mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", "Arial", sans-serif; font-size: 10.2pt; line-height: 1.45; color: #15171c; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 4mm; color: #0f2d5c; }
+  h2 { font-size: 14.5pt; margin: 7mm 0 2.5mm; color: #123b73; border-bottom: 1.2px solid #d7e2f4; padding-bottom: 1.5mm; page-break-after: avoid; }
+  h3 { font-size: 11.6pt; margin: 4.5mm 0 1.5mm; color: #1b4f95; page-break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 3mm 0 1mm; color: #333; }
+  p { margin: 1.5mm 0 2mm; }
+  ul, ol { margin: 1mm 0 2mm 5mm; padding-left: 4mm; }
+  li { margin: 0.6mm 0; }
+  code { font-family: "Cascadia Mono", "Consolas", monospace; font-size: 8.8pt; background: #eef2f8; padding: 0.3mm 1mm; border-radius: 2px; }
+  pre { font-family: "Cascadia Mono", "Consolas", monospace; font-size: 8.3pt; line-height: 1.35; background: #f5f7fb; border-left: 3px solid #3b82f6; padding: 2.5mm 3mm; margin: 2mm 0 3mm; white-space: pre-wrap; page-break-inside: avoid; border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3.5mm; font-size: 8.9pt; page-break-inside: auto; }
+  th, td { border: 0.7px solid #d6dbe4; padding: 1.5mm 2mm; vertical-align: top; }
+  th { background: #eaf1fb; color: #123b73; text-align: left; font-weight: 600; }
+  tr { page-break-inside: avoid; }
+  .note { background: #eef4ff; border-left: 3.5px solid #3b82f6; padding: 2.5mm 3.5mm; margin: 2.5mm 0 3mm; border-radius: 3px; page-break-inside: avoid; }
+  .warn { background: #fff6e8; border-left: 3.5px solid #f59e0b; padding: 2.5mm 3.5mm; margin: 2.5mm 0 3mm; border-radius: 3px; page-break-inside: avoid; }
+  .ok { background: #ecfdf5; border-left: 3.5px solid #10b981; padding: 2.5mm 3.5mm; margin: 2.5mm 0 3mm; border-radius: 3px; page-break-inside: avoid; }
+  .bad { background: #fff1f2; border-left: 3.5px solid #ef4444; padding: 2.5mm 3.5mm; margin: 2.5mm 0 3mm; border-radius: 3px; page-break-inside: avoid; }
+  .figgrid { display: flex; flex-wrap: wrap; gap: 2.6mm; margin: 2mm 0 4mm; }
+  figure { width: 31.6%; margin: 0; page-break-inside: avoid; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 0.7px solid #d6dbe4; border-radius: 3px; }
+  figcaption { font-size: 8.2pt; color: #5b6472; margin-top: 1mm; line-height: 1.3; }
+  .full { width: 100%; }
+  .cover { page-break-after: always; padding-top: 8mm; }
+  .cover .kicker { color: #3b82f6; font-weight: 700; letter-spacing: 1.5px; font-size: 9.5pt; text-transform: uppercase; }
+  .cover h1 { font-size: 27pt; line-height: 1.15; margin: 5mm 0 3mm; color: #0b2b57; max-width: 112mm; }
+  .cover .sub { font-size: 12.5pt; color: #31445f; max-width: 112mm; }
+  .cover .meta { margin-top: 10mm; color: #5b6472; font-size: 10pt; clear: both; }
+  .cover .hero { float: right; width: 52mm; border-radius: 5px; border: 1px solid #d6dbe4; margin: 0 0 5mm 7mm; }
+  .section { page-break-before: always; }
+  .toc { margin: 2mm 0 0 0; padding-left: 10mm; }
+  .toc li { margin: 1.2mm 0; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700; border-radius: 3px; padding: 0.4mm 1.6mm; margin-right: 1mm; }
+  .tag.real { background: #d1fae5; color: #065f46; }
+  .tag.partial { background: #fef3c7; color: #92400e; }
+  .tag.missing { background: #fee2e2; color: #991b1b; }
+  .two-col { display: flex; gap: 5mm; }
+  .two-col > div { flex: 1; }
+  .diagram { border: 1px solid #d6dbe4; border-radius: 4px; padding: 4mm; background: #fbfcfe; margin: 3mm 0; page-break-inside: avoid; }
+  .row { display: flex; gap: 2mm; align-items: stretch; }
+  .box { flex: 1; border: 1px solid #b9c9e3; background: #eef4ff; border-radius: 3px; padding: 2mm; text-align: center; font-size: 8.7pt; font-weight: 600; color: #123b73; }
+  .arrow { align-self: center; color: #3b82f6; font-size: 14pt; font-weight: 700; }
+  .diagram small { display: block; margin-top: 2mm; color: #5b6472; font-size: 0.88em; }
+  .small { font-size: 8.6pt; color: #5b6472; }
+  .pagebreak { page-break-before: always; }
+  .footer-note { margin-top: 4mm; font-size: 8.2pt; color: #7a8290; border-top: 0.5px solid #d6dbe4; padding-top: 2mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="kicker">CO3043 – Phát triển ứng dụng trên thiết bị di động</div>
+  <img class="hero" src="img/home.jpg" alt="OneSpace Home">
+  <h1>OneSpace<br>Kịch bản demo cuối kỳ</h1>
+  <div class="sub">Ứng dụng giải trí tích hợp Video, Music, News và Games trên Android.<br>
+  Backend thật: Ktor + PostgreSQL/H2, REST API <code>/v1</code>, media server; app offline-first, đồng bộ đa thiết bị.</div>
+  <div class="meta">
+    <b>Nhóm OneSpace</b> · Trường Đại học Bách khoa – ĐHQG-HCM<br>
+    Phiên bản demo: <code>develop</code> · tháng 12/2026<br>
+    Tài liệu: kịch bản thao tác + nói + kiểm chứng · không thay thế báo cáo môn học
+  </div>
+</div>
+
+<!-- ================= TOC ================= -->
+<div>
+<h1 style="font-size:18pt">Mục lục</h1>
+<ol class="toc">
+  <li>Mục tiêu và cách dùng tài liệu</li>
+  <li>Chuẩn bị trước giờ demo</li>
+  <li>Kiến trúc tổng quan – nói gì trong 90 giây</li>
+  <li>Backend thật – chứng minh bằng terminal và DB</li>
+  <li>Kịch bản demo 12 phút (bản đầy đủ)</li>
+  <li>Chi tiết từng phân hệ: Onboarding/Auth, Home, Video, Music, News, Games, Account, Settings, Offline/Sync</li>
+  <li>Bảng “Đề ra – Đã làm thật – Chưa/giả lập”</li>
+  <li>Kịch bản phụ và tình huống phát sinh</li>
+  <li>Câu hỏi thầy cô có thể hỏi – trả lời ngắn</li>
+  <li>Phụ lục: endpoint, bảng DB, tài khoản, lệnh chạy, bằng chứng</li>
+</ol>
+<div class="note">
+<b>Quy ước trạng thái:</b>
+<span class="tag real">THẬT</span> chạy thật, có backend/DB/media/service hoặc code + test;
+<span class="tag partial">MỘT PHẦN</span> có code/UI nhưng có giới hạn hoặc phụ thuộc môi trường;
+<span class="tag missing">CHƯA LÀM</span> chưa hiện thực hoặc đã defer.
+</div>
+<div class="ok">
+<b>Tóm tắt 1 phút:</b> OneSpace gồm 23 Gradle module theo ba lớp Presentation – Domain – Data; backend Ktor + PostgreSQL/H2 với 9 bảng và 18 endpoint; app offline-first bằng Room, đồng bộ điểm/nhiệm vụ/tiến độ/playlist; media, quiz và tài khoản lấy từ server thật. Buổi demo 12 phút đi qua onboarding, Home, Video, Music, News, Games, Account, Settings và Offline/Sync; cuối tài liệu có bảng “đã làm thật – chưa làm” và phương án dự phòng.
+</div>
+</div>
+
+<!-- ================= 1 ================= -->
+<div class="section">
+<h1>1. Mục tiêu và cách dùng tài liệu</h1>
+<p>Buổi demo kéo dài <b>10–13 phút</b>, chạy app trên emulator và backend thật trên laptop. Mục tiêu không phải đọc lại báo cáo, mà chứng minh:</p>
+<ul>
+  <li>App có kiến trúc rõ ràng, không phải một màn hình mock.</li>
+  <li>Backend, database, API và media chạy thật; app gọi HTTP, không hardcode dữ liệu.</li>
+  <li>Các luồng chính chạy được: xem/phát, đọc tin, quiz, game, tài khoản, offline, đồng bộ.</li>
+  <li>Các phần chưa làm được nói thẳng: vì sao, có phức tạp hay phụ thuộc dịch vụ ngoài, và hướng làm tiếp.</li>
+</ul>
+<p>Tài liệu có 3 lớp: <b>trước giờ demo</b> (chuẩn bị), <b>trong giờ demo</b> (thao tác + câu nói), <b>phụ lục</b> (endpoint, DB, lệnh, phương án dự phòng). Ảnh trong tài liệu lấy từ hai nguồn: ảnh render source hiện tại (Robolectric, light theme) và ảnh emulator chạy với backend thật + media local; chú thích dưới từng ảnh ghi rõ.</p>
+<div class="warn"><b>Nguyên tắc khi demo:</b> luôn dùng bản <code>onespace-server.apk</code> trỏ <code>http://10.0.2.2:8080/v1/</code> và backend đang chạy. Bản <code>onespace-offline.apk</code> chỉ là phương án dự phòng khi mất server/mạng; nếu dùng bản offline, phải nói rõ “đây là backend giả trong app, dùng để demo UI, không phải server thật”.</div>
+</div>
+
+<!-- ================= 2 ================= -->
+<div class="section">
+<h1>2. Chuẩn bị trước giờ demo</h1>
+<h2>2.1. Môi trường tối thiểu</h2>
+<table>
+<tr><th>Thành phần</th><th>Khuyến nghị</th><th>Ghi chú cho máy yếu</th></tr>
+<tr><td>Android Studio + SDK</td><td>Đã cài; <code>compileSdk 37</code>, <code>minSdk 26</code></td><td>Không cần emulator API 37</td></tr>
+<tr><td>Emulator</td><td><b>Android 15 (API 35) Default x86_64</b> (AOSP, ~1.7 GB)</td><td>Không dùng Google Play/API 37 (2.8 GB, nặng). RAM AVD 2 GB, cold boot, không snapshot</td></tr>
+<tr><td>Ổ đĩa</td><td>AVD + Gradle cache để trên D:</td><td><code>ANDROID_AVD_HOME=D:\Android\avd</code>, <code>GRADLE_USER_HOME=D:\gradle</code>; ổ C còn ít chỗ</td></tr>
+<tr><td>Backend</td><td>H2 file mặc định hoặc PostgreSQL Docker</td><td>H2 là DB thật, không cần cài; Postgres nếu có Docker</td></tr>
+<tr><td>Media</td><td><code>backend/media</code> 50 video + 50 audio</td><td>Không commit; máy khác chạy lại script sinh media</td></tr>
+<tr><td>APK</td><td><code>demo-apk/onespace-server.apk</code></td><td>Bản offline: <code>onespace-offline.apk</code></td></tr>
+</table>
+
+<h2>2.2. Chạy backend</h2>
+<pre>cd backend
+# H2 mặc định (không cần Docker)
+MEDIA_DIR=media PUBLIC_BASE_URL=http://10.0.2.2:8080 ../gradlew -p . run
+
+# Hoặc PostgreSQL
+docker compose up -d
+DB_URL=jdbc:postgresql://localhost:5432/onespace DB_USER=onespace DB_PASSWORD=onespace \
+MEDIA_DIR=media PUBLIC_BASE_URL=http://10.0.2.2:8080 ../gradlew -p . run</pre>
+<p>PowerShell: đặt <code>$env:MEDIA_DIR="media"</code>, <code>$env:PUBLIC_BASE_URL="http://10.0.2.2:8080"</code> trước khi chạy <code>..\gradlew.bat -p . run</code>.</p>
+<p>Kiểm tra:</p>
+<pre>curl http://localhost:8080/health                 # ok
+curl "http://localhost:8080/v1/catalog/videos?limit=1"
+curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8080/media/video/v1.mp4"</pre>
+<p>Nếu <code>PUBLIC_BASE_URL</code> để <code>localhost</code>, emulator không tải được media; server có in cảnh báo. Đặt <code>http://10.0.2.2:8080</code> (emulator) hoặc IP LAN (điện thoại).</p>
+
+<h2>2.3. Cài app và đăng nhập</h2>
+<pre>adb install -r demo-apk/onespace-server.apk
+# hoặc cài bản offline khi không có server:
+# adb install -r demo-apk/onespace-offline.apk</pre>
+<ul>
+  <li>Email: <code>demo@onespace.vn</code> / <code>secret1</code></li>
+  <li>SĐT: <code>0901234567</code> / <code>secret1</code></li>
+  <li>OTP demo: <code>123456</code> (server ghi log, không gửi SMS)</li>
+</ul>
+
+<h2>2.4. Checklist 5 phút trước demo</h2>
+<table>
+<tr><th>#</th><th>Kiểm tra</th><th>Kết quả mong đợi</th></tr>
+<tr><td>1</td><td>Server chạy, <code>curl /health</code></td><td><code>ok</code></td></tr>
+<tr><td>2</td><td><code>curl /v1/catalog/videos?limit=1</code></td><td>JSON có <code>hasMore</code>, item đầu <code>v1</code></td></tr>
+<tr><td>3</td><td><code>curl -s -o /dev/null -w "%{http_code}" /media/video/v1.mp4</code></td><td><code>200</code> (GET; Ktor staticFiles không trả HEAD)</td></tr>
+<tr><td>4</td><td><code>adb devices</code></td><td><code>emulator-5554 device</code></td></tr>
+<tr><td>5</td><td>Mở app, vào Home</td><td>Có catalog, không hiện lỗi mạng</td></tr>
+<tr><td>6</td><td>Đăng nhập tài khoản demo</td><td>Vào Main, sync gọi <code>/me/...</code></td></tr>
+<tr><td>7</td><td>Mở một video/news</td><td>Media/article tải từ server</td></tr>
+<tr><td>8</td><td>Chuẩn bị terminal psql/curl</td><td>Sẵn sàng show DB</td></tr>
+</table>
+
+<h2>2.5. Phương án dự phòng</h2>
+<table>
+<tr><th>Tình huống</th><th>Xử lý</th></tr>
+<tr><td>Server không chạy</td><td>Dùng <code>onespace-offline.apk</code>; nói rõ đây là backend giả trong app, cùng hợp đồng API</td></tr>
+<tr><td>Mất mạng/Wi-Fi</td><td>App vẫn đọc Room cache; video/nhạc đã tải phát offline; event nằm trong outbox</td></tr>
+<tr><td>OTP bị rate limit 5 mã/giờ</td><td>Dùng đăng nhập mật khẩu; hoặc restart server để reset challenge trong bộ nhớ</td></tr>
+<tr><td>Emulator không có giọng Việt</td><td>TTS phát audio mẫu; nói rõ giới hạn thiết bị, không phải lỗi app</td></tr>
+<tr><td>Media local thiếu</td><td>Server giữ URL mẫu công khai; hoặc chạy lại <code>tools/make-sample-media.sh media all</code></td></tr>
+<tr><td>RAM thấp</td><td>Đóng Chrome/app nặng; AVD 2 GB; cold boot; tắt animation</td></tr>
+</table>
+</div>
+
+<!-- ================= 3 ================= -->
+<div class="section">
+<h1>3. Kiến trúc tổng quan – nói gì trong 90 giây</h1>
+<p><b>Câu mở đầu:</b> “OneSpace là một app Android native, chia module theo ba lớp Presentation – Domain – Data. Toàn bộ nội dung và tài khoản đi qua backend thật; app có cache Room để offline-first và một sync engine để đồng bộ khi có mạng.”</p>
+
+<div class="diagram">
+  <div class="row">
+    <div class="box">Compose UI<br><small>feature/* + app shell</small></div><div class="arrow">→</div>
+    <div class="box">ViewModel / UDF<br><small>StateFlow, typed routes</small></div><div class="arrow">→</div>
+    <div class="box">Domain<br><small>model · contract · use case</small></div><div class="arrow">→</div>
+    <div class="box">Data<br><small>Room · DataStore · Retrofit · Media3</small></div>
+  </div>
+  <div class="row" style="margin-top:3mm">
+    <div class="box">Android app<br><small>23 Gradle module</small></div><div class="arrow">⇄</div>
+    <div class="box">Ktor API <code>/v1</code><br><small>18 endpoint · error envelope</small></div><div class="arrow">⇄</div>
+    <div class="box">PostgreSQL / H2<br><small>9 bảng · Flyway · seed</small></div><div class="arrow">+</div>
+    <div class="box">Media store<br><small>/media · 50 video · 50 audio</small></div>
+  </div>
+  <small>Luồng chính: UI → use case → repository → (Room/DataStore/Retrofit) → API/DB. Feature không import data implementation; app là composition root (Hilt) và chạy navigation.</small>
+</div>
+
+<h2>3.1. Module và tầng</h2>
+<table>
+<tr><th>Nhóm</th><th>Module</th><th>Trách nhiệm</th></tr>
+<tr><td>App</td><td><code>app</code></td><td>Activity, Application, shell, root NavHost, Hilt bindings, route execution</td></tr>
+<tr><td>Presentation</td><td><code>feature/auth, onboarding, home, video, music, news, games, account</code></td><td>Screen, UiState, ViewModel, typed route/NavGraph; chỉ gọi domain</td></tr>
+<tr><td>Domain</td><td><code>domain</code></td><td>Model, contract/repository interface, use case, policy thuần Kotlin; không Android</td></tr>
+<tr><td>Data</td><td><code>data/auth, video, music, news, games</code></td><td>Repository implementation, mapping, Room/DataStore/Retrofit, fake route offline</td></tr>
+<tr><td>Core</td><td><code>core/common, designsystem, session, media, database, datastore, network, sync</code></td><td>Design tokens, session coordinator, Media3, Room, preferences, API client, WorkManager sync</td></tr>
+</table>
+<p><b>Vì sao chia module:</b> biên giới rõ giữa UI/nghiệp vụ/hạ tầng, test được domain thuần, thay backend/fake không đổi UI, và task <code>verifyArchitecture</code> chặn dependency sai (feature → data implementation, màu/font hardcode…).</p>
+
+<h2>3.2. Dữ liệu và offline-first</h2>
+<ul>
+  <li><b>Room schema v7, 11 bảng:</b> video progress/watchlist, điểm/nhiệm vụ, thư viện, cache tin, cache catalog video/nhạc, outbox event, playlist sync, snapshot game.</li>
+  <li><b>DataStore:</b> settings, interests, session, playlists, avatar, streak/pet/shop, reading positions.</li>
+  <li><b>Offline-first:</b> UI đọc Room trước; mỗi lần mở feed app gọi API rồi ghi cache; mất mạng vẫn xem dữ liệu đã tải, cache rỗng mới hiện lỗi.</li>
+  <li><b>Sync:</b> WorkManager chạy khi mở app/đăng nhập/sau sửa playlist; gửi outbox event (idempotent theo eventId), lấy missions, đẩy/kéo progress, đồng bộ playlist có version; 409 thì gộp.</li>
+</ul>
+
+<h2>3.3. Media và phiên</h2>
+<p>Một engine video (ExoPlayer) và một engine audio; <code>SessionCoordinator</code> quyết định nguồn tiếng chính, xử lý xung đột video/nhạc/TTS, audio focus, tai nghe/cuộc gọi. Nhạc chạy nền qua <code>MusicPlaybackService</code> (Media3 <code>MediaSessionService</code>) với notification/lock screen. Floating video và split dùng cùng player, không tạo engine mới.</p>
+
+<h2>3.4. Backend</h2>
+<p>Ktor + Exposed + Flyway; schema 9 bảng; REST <code>/v1</code>; H2 mặc định hoặc PostgreSQL; media tĩnh <code>/media</code>; OTP/bcrypt/token hash; error envelope; version conflict 409; event idempotent.</p>
+
+<h2>3.5. Cái gì “thật”, cái gì là mẫu/giả lập</h2>
+<table>
+<tr><th>Hạng mục</th><th>Trạng thái</th><th>Giải thích</th></tr>
+<tr><td>Backend, DB, API, media</td><td><span class="tag real">THẬT</span></td><td>Ktor + DB + file media; app gọi HTTP, không hardcode</td></tr>
+<tr><td>Auth/session/token</td><td><span class="tag real">THẬT</span></td><td>OTP challenge, bcrypt, token hash, refresh rotation; SMS chỉ ghi log</td></tr>
+<tr><td>Catalog nội dung</td><td><span class="tag partial">MỘT PHẦN</span></td><td>DB/API thật nhưng nội dung là seed editorial 50 video/50 track/50 bài; không phải RSS/bản quyền thật</td></tr>
+<tr><td>Ảnh bìa</td><td><span class="tag partial">MỘT PHẦN</span></td><td>Gradient/icon theo chủ đề; chưa tích hợp Coil/ảnh thật</td></tr>
+<tr><td>OTP delivery</td><td><span class="tag partial">MỘT PHẦN</span></td><td>Server tạo/verify thật; không có SMS/email gateway, mã demo 123456 ghi log</td></tr>
+<tr><td>Video streaming</td><td><span class="tag partial">MỘT PHẦN</span></td><td>MP4 H.264/AAC phát thật; chưa có CDN/transcode/HLS-DASH/adaptive</td></tr>
+<tr><td>Nhạc nền/notification</td><td><span class="tag real">THẬT</span></td><td>MediaSessionService + notification/lock screen</td></tr>
+<tr><td>Đồng bộ điểm/mission/progress/playlist</td><td><span class="tag real">THẬT</span></td><td>Outbox + version + 409; point spend ghi ledger âm</td></tr>
+<tr><td>Shop/pet inventory</td><td><span class="tag partial">MỘT PHẦN</span></td><td>Điểm tiêu sync; vật phẩm/pet vẫn local, chưa có bảng server</td></tr>
+<tr><td>Leaderboard</td><td><span class="tag partial">MỘT PHẦN</span></td><td>Bảng xếp hạng local/bot; chưa có endpoint server</td></tr>
+<tr><td>Google login</td><td><span class="tag missing">CHƯA LÀM</span></td><td>Chỉ dialog giải thích; cần OAuth client/credentials</td></tr>
+</table>
+</div>
+
+<!-- ================= 4 ================= -->
+<div class="section">
+<h1>4. Backend thật – chứng minh bằng terminal và DB</h1>
+<p><b>Nói:</b> “Em xin chứng minh backend không phải mock. Server đang chạy; app gọi cùng một API; dữ liệu nằm trong DB và media nằm trên server.”</p>
+<h2>4.1. Health, catalog, media</h2>
+<pre>curl http://localhost:8080/health
+# ok
+
+curl "http://localhost:8080/v1/catalog/videos?limit=1"
+# {"items":[{"id":"v1","title":"Gần với thiên nhiên thêm chút",
+#  "url":"http://10.0.2.2:8080/media/video/v1.mp4", ...}],
+#  "page":1,"hasMore":true}
+
+curl -s -o /dev/null -w "%{http_code}\n" "http://localhost:8080/media/video/v1.mp4"
+# 200 (GET; Ktor staticFiles không trả HEAD)</pre>
+<p>Mở app: Video tab hiện item đầu đúng như JSON; bấm phát → server log có <code>GET /media/video/v1.mp4 200</code>. Đây là bằng chứng app lấy dữ liệu/media từ server, không phải danh sách hardcode.</p>
+
+<h2>4.2. Mô hình dữ liệu 9 bảng</h2>
+<table>
+<tr><th>Bảng</th><th>Vai trò</th><th>Ghi chú demo</th></tr>
+<tr><td><code>users</code></td><td>Tài khoản: phone/email/password_hash/name/avatar</td><td>Đăng nhập SĐT lưu đúng cột phone</td></tr>
+<tr><td><code>sessions</code></td><td>Access/refresh token hash, hạn dùng</td><td>Logout thu hồi; refresh xoay vòng</td></tr>
+<tr><td><code>content_items</code></td><td>Video/nhạc/tin: title, url, category, duration, body, lyrics, bpm, published_at, version</td><td>Seed 50×3; media local thay URL mẫu</td></tr>
+<tr><td><code>quiz_questions</code></td><td>Câu hỏi, options JSON, answer_index</td><td>Quiz bài báo</td></tr>
+<tr><td><code>playlists</code></td><td>Playlist của user + version</td><td>409 khi version cũ</td></tr>
+<tr><td><code>playlist_items</code></td><td>Thứ tự item trong playlist</td><td>Playlist trộn video/nhạc/báo</td></tr>
+<tr><td><code>point_entries</code></td><td>Ledger điểm: event_id unique, source, amount</td><td>Event dương cộng, âm là spend; retry không cộng lặp</td></tr>
+<tr><td><code>daily_missions</code></td><td>Nhiệm vụ ngày: target/progress/version</td><td>LISTEN/READ/PLAY</td></tr>
+<tr><td><code>progress</code></td><td>Vị trí xem/nghe theo user+item, version</td><td>Đẩy/kéo tiến độ video</td></tr>
+</table>
+
+<h2>4.3. 18 endpoint</h2>
+<table>
+<tr><th>Nhóm</th><th>Endpoint</th></tr>
+<tr><td>Nội dung</td><td><code>GET /v1/catalog/videos</code>, <code>/tracks</code>, <code>/news/articles</code> (<code>?page=&amp;limit=</code>), <code>/news/articles/{id}</code></td></tr>
+<tr><td>Xác thực</td><td><code>POST /v1/auth/otp</code>, <code>/verify</code>, <code>/login</code>, <code>/refresh</code>, <code>/logout</code></td></tr>
+<tr><td>Cá nhân (Bearer)</td><td><code>GET/POST /v1/me/playlists</code>, <code>PUT/DELETE /me/playlists/{id}</code>, <code>GET /me/progress?since=</code>, <code>PUT /me/progress/{itemId}</code>, <code>GET /me/missions/today</code>, <code>POST /me/events</code>, <code>GET /me/points</code></td></tr>
+</table>
+
+<h2>4.4. Auth và lỗi</h2>
+<ul>
+  <li>OTP 6 số, hết hạn 5 phút, sai 5 lần khóa, tối đa 5 mã/giờ; demo <code>123456</code>; production sẽ nối SMS/email gateway.</li>
+  <li>Mật khẩu bcrypt; access/refresh token chỉ lưu SHA-256; access 1 giờ, refresh 30 ngày, refresh xoay vòng.</li>
+  <li>Mọi lỗi cùng envelope <code>{"error":{"code","message","details"}}</code>; app map thành <code>ApiException</code>.</li>
+  <li>Playlist/progress có version; ghi version cũ → <code>409 VERSION_CONFLICT</code>; app gộp playlist.</li>
+  <li><code>POST /me/events</code> idempotent theo <code>eventId</code>; retry không cộng điểm lần 2.</li>
+</ul>
+
+<h2>4.5. Show DB (psql/H2)</h2>
+<pre>docker compose exec db psql -U onespace -d onespace -c \
+  "select type, count(*) from content_items group by type;"
+# video 50 | music 50 | news 50
+
+... -c "select source, amount from point_entries order by id desc limit 10;"
+... -c "select name, version from playlists;"
+... -c "select user_id, item_id, position_ms from progress;"</pre>
+<p>Nếu dùng H2: dùng API/curl hoặc H2 console; không cần Docker. Trong demo có thể mở terminal cạnh app để thầy thấy dữ liệu thay đổi sau khi thao tác.</p>
+</div>
+
+<!-- ================= 5 ================= -->
+<div class="section">
+<h1>5. Kịch bản demo 12 phút (bản đầy đủ)</h1>
+<p><b>Chuẩn bị màn hình:</b> app ở Home, terminal server + psql mở sẵn, một cửa sổ terminal khác để curl nếu cần. Không cần mở Android Studio trong lúc demo.</p>
+<table>
+<tr><th>Thời gian</th><th>Thao tác / màn hình</th><th>Kết quả mong đợi</th><th>Nói gì</th></tr>
+<tr><td>0:00–1:30</td><td>Slide/kiến trúc, chỉ vào sơ đồ</td><td>Thầy nắm 3 lớp, 23 module, backend thật</td><td>“App chia Presentation–Domain–Data; backend Ktor + DB + media; app offline-first.”</td></tr>
+<tr><td>1:30–3:00</td><td>Terminal: health, catalog, media; psql 9 bảng</td><td>JSON + 200 + bảng dữ liệu</td><td>“Đây là server thật, app gọi HTTP; nội dung nằm trong DB, media nằm trên server.”</td></tr>
+<tr><td>3:00–4:00</td><td>App: onboarding → login email/SĐT</td><td>Vào Home, server log <code>/auth/login</code></td><td>“Auth thật: OTP 5 phút, bcrypt, token mã hoá; guest cũng có.”</td></tr>
+<tr><td>4:00–5:00</td><td>Home: điểm, streak, 3 nhiệm vụ; search; Xem sau/Playlist</td><td>Mission/điểm cập nhật; search lọc</td><td>“Home tổng hợp 4 phân hệ; điểm/mission lưu Room, sync server.”</td></tr>
+<tr><td>5:00–6:30</td><td>Video: catalog → player → thu nhỏ floating → kéo sang tab khác → split</td><td>Video phát từ server; floating/split; audio conflict</td><td>“Một engine video; floating giữ controls; split video + game.”</td></tr>
+<tr><td>6:30–7:45</td><td>Music: library → Now Playing/lyrics → home → khoá màn hình/notification → queue</td><td>Nhạc chạy nền; notification; queue</td><td>“MediaSessionService; nhạc tiếp tục ngoài app; audio focus.”</td></tr>
+<tr><td>7:45–9:15</td><td>News: feed → article → A−/A+ → quiz → related → TTS</td><td>Quiz server; TTS/fallback; related</td><td>“Room cache; article/quiz từ server; TTS device, emulator fallback audio.”</td></tr>
+<tr><td>9:15–10:15</td><td>Games: 2048 → TTT hard → split game/video</td><td>Game chạy thật; snapshot</td><td>“Luật game pure Kotlin; 2048 lưu Room; TTT hard minimax.”</td></tr>
+<tr><td>10:15–11:15</td><td>Account: pet/shop/wrapped/downloads; mua đồ</td><td>Điểm trừ; point_entries âm trên server</td><td>“Điểm tiêu sync ledger; inventory/pet local.”</td></tr>
+<tr><td>11:15–12:30</td><td>Offline: Settings → mô phỏng mất mạng → News/Music cache; bật lại; xem sync/409</td><td>Cache vẫn đọc; outbox gửi; 409 merge</td><td>“Offline-first; sync idempotent; 409 gộp playlist.”</td></tr>
+</table>
+
+<h2>5.1. Bản rút gọn 7 phút</h2>
+<table>
+<tr><th>Phút</th><th>Nội dung</th></tr>
+<tr><td>0–1</td><td>Kiến trúc + backend health/DB</td></tr>
+<tr><td>1–2</td><td>Onboarding/login + Home</td></tr>
+<tr><td>2–4</td><td>Video player + floating + Music background</td></tr>
+<tr><td>4–5.5</td><td>News article + quiz + TTS</td></tr>
+<tr><td>5.5–6.5</td><td>Games + Account/pet</td></tr>
+<tr><td>6.5–7</td><td>Offline/sync + kết luận</td></tr>
+</table>
+<div class="note"><b>Mẹo:</b> nếu thầy hỏi sâu phần nào, ưu tiên backend/API + offline/sync + kiến trúc; các phần UI chỉ cần chứng minh chạy, không sa vào từng nút.</div>
+</div>
+
+<!-- ================= 6 ================= -->
+<div class="section">
+<h1>6. Chi tiết từng phân hệ</h1>
+
+<h2>6.1. Onboarding và xác thực</h2>
+<p><b>Thao tác:</b> mở app lần đầu → 3 trang onboarding → chọn ≥3 sở thích → login email hoặc SĐT → password hoặc OTP. Có thể chọn “Dùng thử không cần tài khoản”.</p>
+<div class="figgrid">
+<figure><img src="img/onboarding.jpg"><figcaption>Onboarding – giới thiệu 4 phân hệ. Ảnh render source hiện tại.</figcaption></figure>
+<figure><img src="img/onboarding-topics.jpg"><figcaption>Chọn sở thích; Home sẽ ưu tiên chủ đề này.</figcaption></figure>
+<figure><img src="img/login.jpg"><figcaption>Login: tab SĐT/Email, password/OTP, guest.</figcaption></figure>
+<figure><img src="img/login-filled.jpg"><figcaption>Điền email/password trên emulator; backend thật.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> Server OTP challenge, bcrypt, access/refresh token, refresh rotation, logout thu hồi; token mã hoá AES-GCM bằng Keystore trước khi lưu. Guest là local session. Ảnh trên có cả ảnh Robolectric (source hiện tại) và ảnh emulator.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Chưa gửi SMS/email thật: server tạo mã thật, hết hạn/sai/rate-limit thật, nhưng mã demo 123456 ghi log. Google login mới là dialog giải thích, chưa nối OAuth (cần client ID/credentials).</p>
+<p><b>Kịch bản phụ:</b> nhập sai mật khẩu → “Mật khẩu chưa đúng”; OTP sai 5 lần → 429; OTP hết hạn → 410; logout → về Auth, interests vẫn giữ; guest → vào Main không cần server.</p>
+
+<h2>6.2. Home</h2>
+<p><b>Thao tác:</b> xem điểm/streak/3 nhiệm vụ; bấm nhiệm vụ; search; “Xem sau”/“Danh sách phát”; xem gợi ý; thử hoàn thành nhiệm vụ bằng cách nghe nhạc/đọc tin/chơi game.</p>
+<div class="figgrid">
+<figure><img src="img/home.jpg"><figcaption>Home + điểm/streak/mission; ảnh emulator + server thật.</figcaption></figure>
+<figure><img src="img/home-feed.jpg"><figcaption>Feed gợi ý theo sở thích; card video/nhạc/tin.</figcaption></figure>
+<figure><img src="img/search.jpg"><figcaption>Tìm kiếm xuyên nội dung.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> Điểm/mission/streak lưu Room/DataStore; sync server; search lọc catalog; “Xem sau”/playlist mở đúng danh sách.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Gợi ý chỉ là lọc theo topics đã chọn, không phải ML/recommender thật. Avatar/frame local, chưa sync server.</p>
+<p><b>Nói:</b> “Home là nơi tổng hợp 4 phân hệ; dữ liệu điểm/mission không hardcode mà đọc từ Room, và được đồng bộ lên server khi đăng nhập.”</p>
+
+<h2>6.3. Video</h2>
+<p><b>Thao tác:</b> Video tab → chọn card → player; chỉnh tốc độ/âm lượng; thu nhỏ floating → kéo sang tab khác; split video + 2048; quiz cuối video; tải video; “Xem sau”; xem kênh/chia sẻ.</p>
+<div class="figgrid">
+<figure><img src="img/video-catalog.jpg"><figcaption>Catalog video + filter; dữ liệu server.</figcaption></figure>
+<figure><img src="img/video-player.jpg"><figcaption>Player MP4 H.264/AAC từ server; action row.</figcaption></figure>
+<figure><img src="img/floating.jpg"><figcaption>Floating video + music dock; cùng engine.</figcaption></figure>
+<figure><img src="img/split.jpg"><figcaption>Split video + game 2048; video vẫn phát.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> ExoPlayer phát media server thật; floating/drag/split dùng cùng player; audio-only; download file thật vào bộ nhớ app; progress/watchlist lưu Room; quiz video; channel/share.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Chất lượng Auto/1080/720/360 có UI nhưng nguồn chỉ 1 MP4, không phải adaptive/HLS-DASH thật; chưa có CDN/transcode. Ảnh bìa là gradient, chưa Coil/ảnh thật.</p>
+<p><b>Kịch bản phụ:</b> mở nhạc khi video đang phát → dialog “Tắt tiếng video / Dừng video / Không hỏi lại”; đổi lựa chọn sau trong Settings; tải video → tắt mạng → vẫn phát file đã tải.</p>
+
+<h2>6.4. Music</h2>
+<p><b>Thao tác:</b> Nhạc tab → phát “Nắng sớm” → Now Playing/lyrics → về Home → khoá màn hình/notification → mở queue kéo đổi thứ tự → playlist/favorite/download.</p>
+<div class="figgrid">
+<figure><img src="img/music-library.jpg"><figcaption>Thư viện nhạc + filter + favorite/download menu.</figcaption></figure>
+<figure><img src="img/now-playing.jpg"><figcaption>Now Playing: lyrics, seek, tốc độ, âm lượng.</figcaption></figure>
+<figure><img src="img/queue.jpg"><figcaption>Hàng đợi; kéo đổi thứ tự.</figcaption></figure>
+<figure><img src="img/notifications.jpg"><figcaption>Thông báo/nhắc nhiệm vụ; nhạc nền dùng notification của MediaSessionService (kiểm chứng qua service).</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> Media3 <code>MediaSessionService</code> chạy nền; notification/lock screen; audio focus; queue; playlist; favorite/download; lyrics/BPM; server catalog/MP3 thật.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Catalog là sample; chưa có equalizer (deferred); ảnh bìa gradient; playlist sync server có, inventory/favorite local.</p>
+<p><b>Kịch bản phụ:</b> video đang phát + mở nhạc → conflict; rút tai nghe/cuộc gọi → pause; nhạc tự nhường TTS.</p>
+
+<h2>6.5. News</h2>
+<p><b>Thao tác:</b> Tin tức → mở bài → A−/A+ → bookmark/download → Nghe (TTS) → scroll xuống quiz “Chơi nhanh: Kiểm tra hiểu bài” → trả lời → related → thêm vào playlist → trích MP3.</p>
+<div class="figgrid">
+<figure><img src="img/news-feed.jpg"><figcaption>Feed tin + filter; dữ liệu server.</figcaption></figure>
+<figure><img src="img/article.jpg"><figcaption>Reader: category, title, A−/A+, actions.</figcaption></figure>
+<figure><img src="img/quiz.jpg"><figcaption>Quiz thật từ server: câu hỏi/options/answer.</figcaption></figure>
+<figure><img src="img/related.jpg"><figcaption>Tin liên quan cùng chuyên mục.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> Room cache offline-first; server article/quiz/related; bookmark/download; TTS device; reading position lưu DataStore; add to playlist; extract MP3 (TTS file hoặc audio mẫu).</p>
+<p><span class="tag partial">MỘT PHẦN</span> Nội dung là seed editorial, chưa lấy RSS/VnExpress thật; ảnh minh hoạ gradient; TTS emulator không có giọng Việt nên dùng audio mẫu; TTS chất lượng phụ thuộc máy.</p>
+<p><b>Kịch bản phụ:</b> quiz đúng/sai + điểm; TTS fallback; tắt mạng vẫn đọc bài đã cache; scroll bài → back → mở lại đúng vị trí; force-stop → mở lại vẫn đúng vị trí.</p>
+
+<h2>6.6. Games</h2>
+<p><b>Thao tác:</b> Trò chơi → hub → 2048 vài nước → back → Tic-Tac-Toe “Máy · Khó” → split game + video → daily challenge/badges/leaderboard.</p>
+<div class="figgrid">
+<figure><img src="img/games-hub.jpg"><figcaption>Hub: daily challenge, 2048, TTT, các game khác.</figcaption></figure>
+<figure><img src="img/2048.jpg"><figcaption>2048 đang chơi; điểm/kỷ lục/cao nhất.</figcaption></figure>
+<figure><img src="img/ttt.jpg"><figcaption>Tic-Tac-Toe mức Khó (minimax).</figcaption></figure>
+<figure><img src="img/split-game.jpg"><figcaption>Split game + video; snake notice.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> Luật game pure Kotlin; 2048/TTT/Guess Song/Knowledge Quiz/Snake/Beat Tiles; 2048 snapshot Room khôi phục sau kill; daily challenge/badges/streak/pet; SFX SoundPool tự giảm khi có nhạc/video/TTS.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Leaderboard là local/bot, chưa có endpoint server; không multiplayer; một số game không có ảnh riêng trong bộ ảnh (code/UI có).</p>
+<p><b>Kịch bản phụ:</b> chơi 2048 → force-stop → mở lại ván dở; TTT hard không thua; thắng game → +điểm/mission; daily challenge đổi theo ngày.</p>
+
+<h2>6.7. Account</h2>
+<p><b>Thao tác:</b> Tài khoản → avatar/frame → điểm/streak → pet → shop mua đồ → wrapped → badges → downloads/playlists.</p>
+<div class="figgrid">
+<figure><img src="img/account.jpg"><figcaption>Tài khoản đăng nhập: điểm, streak, pet, shop.</figcaption></figure>
+<figure><img src="img/pet.jpg"><figcaption>Pet/trứng, tiến độ nhiệm vụ.</figcaption></figure>
+<figure><img src="img/wrapped.jpg"><figcaption>Wrapped tháng: video/nhạc/tin, chia sẻ.</figcaption></figure>
+<figure><img src="img/downloads.jpg"><figcaption>Đã tải: video/nhạc/báo, xem offline.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> Điểm/mission/streak/pet/shop/wrapped local; điểm tiêu gửi event âm lên server, ledger khớp; downloads file thật; playlist/reading state.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Inventory/pet/avatar/frame chưa sync server (chỉ local); leaderboard local; wrapped local; shop/pet là state local, không có bảng server.</p>
+<p><b>Nói:</b> “Những gì thuộc tài khoản như điểm/mission/streak/playlist thì sync; inventory/pet là state local trong phạm vi demo.”</p>
+
+<h2>6.8. Settings, theme, language</h2>
+<p><b>Thao tác:</b> Tài khoản → Tùy chỉnh → đổi theme Light/Dark/System → đổi English → quay lại Home/Video/News/Games → đổi Data Saver/Reminders/Audio conflict/Game sound/Offline simulation.</p>
+<div class="figgrid">
+<figure><img src="img/settings.jpg"><figcaption>Settings: theme, data saver, reminders, audio conflict, game sound.</figcaption></figure>
+<figure><img src="img/settings-en.jpg"><figcaption>English áp dụng ngay, không restart.</figcaption></figure>
+<figure><img src="img/home-en.jpg"><figcaption>Home tiếng Anh; tab Home/Video/Music/News/Games.</figcaption></figure>
+<figure><img src="img/music-menu.jpg"><figcaption>Menu nhạc: favorite/download/playlist.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> DataStore; VI/EN áp dụng ngay; theme Material3; reminder WorkManager; audio conflict policy; game SFX volume; offline simulation.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Data Saver chặn/giới hạn chất lượng UI nhưng nguồn MP4 đơn, chưa adaptive; dark theme có code, bộ ảnh hiện tại chủ yếu light.</p>
+
+<h2>6.9. Offline và đồng bộ</h2>
+<p><b>Thao tác:</b> Settings → Mô phỏng mất mạng (hoặc airplane mode) → News/Music vẫn đọc/phát bài đã cache/tải → bật lại → app gửi outbox; mở psql xem event/mission/progress/playlist.</p>
+<div class="figgrid">
+<figure><img src="img/downloads.jpg"><figcaption>Nội dung đã tải; phát/đọc không cần mạng.</figcaption></figure>
+<figure><img src="img/settings.jpg"><figcaption>Toggle mô phỏng mất mạng để demo deterministic.</figcaption></figure>
+<figure><img src="img/queue.jpg"><figcaption>Queue/playlist vẫn dùng offline.</figcaption></figure>
+<figure><img src="img/music-library.jpg"><figcaption>Catalog cache Room; UI không chờ mạng.</figcaption></figure>
+</div>
+<p><span class="tag real">THẬT</span> Room là nguồn đọc; file tải thật; outbox event idempotent; mission/progress/playlist sync; 409 merge; point spend âm; server log chứng minh.</p>
+<p><span class="tag partial">MỘT PHẦN</span> Cache rỗng + offline thì báo lỗi (không có dữ liệu); inventory/pet không sync; một số state local.</p>
+<p><b>409 demo:</b> tạo playlist trên app → lấy ID/version bằng curl → <code>PUT</code> với version hiện tại + item mới → app thêm item khác → sync nhận 409 → app gộp cả hai, version tăng. (Lệnh chi tiết ở Phụ lục C.)</p>
+</div>
+
+<!-- ================= 7 ================= -->
+<div class="section">
+<h1>7. Bảng “Đề ra – Đã làm thật – Chưa/giả lập”</h1>
+<p>Bảng này để trả lời trực tiếp câu “cái gì làm được, cái gì chưa”. Cột “Chưa/giả lập” ghi cả lý do và hướng làm tiếp.</p>
+<table>
+<tr><th>Nhóm</th><th>Đã làm thật</th><th>Chưa / giả lập / giới hạn</th><th>Hướng tiếp</th></tr>
+<tr><td>Backend / DB</td><td>Ktor + Exposed + Flyway; 9 bảng; 18 endpoint; seed 50×3; media; error envelope; 409; idempotent event; OTP/bcrypt/token hash</td><td>Postgres chưa test trên máy demo (Docker/RAM); H2 là DB thật; chưa có migration nâng cấp production</td><td>Chạy Docker Postgres; thêm migration V2+; CI</td></tr>
+<tr><td>Auth</td><td>OTP challenge/expiry/rate limit; password bcrypt; token refresh rotation; logout; guest; Keystore</td><td>Không gửi SMS/email thật (log + 123456); Google login mới dialog</td><td>Nối SMS/email provider; OAuth client</td></tr>
+<tr><td>Catalog</td><td>DB/API thật; 50 video/50 track/50 article; media local; phân trang; quiz/related</td><td>Nội dung editorial sample, không RSS/bản quyền; ảnh bìa gradient</td><td>RSS/ingest; Coil + ảnh thật</td></tr>
+<tr><td>Video</td><td>ExoPlayer MP4 H.264/AAC; floating/split/audio-only; download; progress/watchlist; quiz; channel/share</td><td>Chưa HLS/DASH/adaptive/CDN; quality UI chỉ trên 1 MP4; thumbnail mock</td><td>Transcode đa bitrate; HLS; CDN</td></tr>
+<tr><td>Music</td><td>Media3 service; notification/lock screen; queue/playlist; lyrics/BPM; download/favorite</td><td>Catalog sample; equalizer deferred; ảnh bìa mock</td><td>Equalizer; catalog thật; artwork</td></tr>
+<tr><td>News</td><td>Feed/reader/quiz/related/TTS/download/bookmark; reading position; add playlist; extract MP3</td><td>Chưa RSS/VnExpress; TTS phụ thuộc giọng máy; ảnh mock</td><td>RSS; TTS cloud/voice; ảnh thật</td></tr>
+<tr><td>Games</td><td>2048/TTT/Guess Song/Quiz/Snake/Beat Tiles; snapshot; challenge/badges; split; SFX</td><td>Leaderboard local/bot; không multiplayer/server ranking</td><td>Bảng leaderboard server; chống gian lận</td></tr>
+<tr><td>Account</td><td>Điểm/mission/streak/pet/shop/wrapped/badges; point spend ledger sync; downloads/playlists</td><td>Inventory/pet/avatar/frame local; wrapped local; shop không sync</td><td>Bảng state sync; avatar sync</td></tr>
+<tr><td>Offline/sync</td><td>Room cache; file tải; outbox; mission/progress/playlist; 409 merge; point spend</td><td>Cache rỗng + offline báo lỗi; inventory/pet local</td><td>Prefetch; sync state mở rộng</td></tr>
+<tr><td>UI/UX</td><td>Material3; light/dark; VI/EN; responsive; accessibility cơ bản; screenshot tests</td><td>Bộ ảnh hiện tại chủ yếu light; một số màn game/shop chưa có ảnh riêng</td><td>Bổ sung dark screenshot; ảnh minh hoạ thật</td></tr>
+<tr><td>Test/verify</td><td>Backend API test; domain/data/auth/sync test; screenshot test; verifyArchitecture; APK build/verify</td><td>Chưa chạy full connected test trên mọi thiết bị; Postgres thật chưa test</td><td>CI matrix; device farm</td></tr>
+</table>
+<div class="note"><b>Khi nói về phần chưa làm:</b> không nói “em không làm được” mà nói rõ loại: (1) cần dịch vụ ngoài (SMS/CDN/OAuth), (2) cần hạ tầng (transcode/CI/Postgres), (3) đã defer có chủ đích (equalizer, leaderboard server), (4) giới hạn môi trường demo (RAM/emulator).</div>
+</div>
+
+<!-- ================= 8 ================= -->
+<div class="section">
+<h1>8. Kịch bản phụ và tình huống phát sinh</h1>
+<table>
+<tr><th>Tình huống</th><th>Cách làm</th><th>Kết quả mong đợi</th><th>Fallback</th></tr>
+<tr><td>Sai mật khẩu</td><td>Login email/SĐT + sai mật khẩu</td><td>“Mật khẩu chưa đúng” (401 map đúng)</td><td>Dùng OTP 123456</td></tr>
+<tr><td>OTP sai/hết hạn/rate limit</td><td>Nhập sai 5 lần; chờ hết hạn; gửi quá 5 mã/giờ</td><td>400 OTP_INVALID / 410 OTP_EXPIRED / 429 RATE_LIMITED</td><td>Dùng password; restart server</td></tr>
+<tr><td>Guest vs đăng nhập</td><td>Guest → dùng app → login</td><td>Guest local; login sync; logout về Auth</td><td>Dùng tài khoản demo</td></tr>
+<tr><td>Xung đột âm thanh</td><td>Video đang phát → mở nhạc</td><td>Dialog Tắt tiếng video/Dừng video; “Không hỏi lại”; reset Settings</td><td>Chọn Dừng video</td></tr>
+<tr><td>Mất mạng/cache rỗng</td><td>Settings → Mô phỏng mất mạng; xoá app data nếu muốn cache rỗng</td><td>Cache còn → đọc/phát; cache rỗng → lỗi + Thử lại</td><td>Dùng bản offline</td></tr>
+<tr><td>Tải offline</td><td>Tải 1 bài/video/bài báo → tắt mạng → phát/đọc</td><td>File thật phát không cần mạng</td><td>Chọn bài đã tải trước</td></tr>
+<tr><td>Playlist 409</td><td>App tạo playlist → curl PUT version hiện tại + item mới → app thêm item → sync</td><td>409 → app gộp cả hai, version mới</td><td>Show log server 409→200</td></tr>
+<tr><td>Điểm tiêu</td><td>Mua đồ trong shop → xem <code>point_entries</code></td><td>Balance giảm, entry âm; overdraft bị 400</td><td>Dùng API curl</td></tr>
+<tr><td>TTS không có giọng Việt</td><td>News → Nghe trên emulator</td><td>Audio mẫu fallback; nói rõ giới hạn máy</td><td>Dùng điện thoại thật có Google TTS</td></tr>
+<tr><td>2048 khôi phục</td><td>Chơi vài nước → force-stop → mở lại</td><td>Ván dở khôi phục từ Room</td><td>Chỉ cần chứng minh snapshot</td></tr>
+<tr><td>Reading position</td><td>Scroll bài → back → mở lại; force-stop → mở lại</td><td>Đúng vị trí index/offset</td><td>Chỉ cần back/reopen</td></tr>
+<tr><td>Đổi ngôn ngữ/theme</td><td>Settings → English/Dark</td><td>Áp dụng ngay, không restart</td><td>Quay lại VI/Light</td></tr>
+<tr><td>Nhắc nhiệm vụ</td><td>Bật Reminders, cấp quyền thông báo</td><td>WorkManager kiểm tra mỗi giờ; tối đa 1 lần/ngày; quiet hours</td><td>Chỉ show toggle/code</td></tr>
+<tr><td>Server down</td><td>Tắt server giữa chừng</td><td>App dùng cache; outbox giữ event; khi server lên sync lại</td><td>Chuyển bản offline</td></tr>
+</table>
+
+<h2>8.1. Lệnh 409 và point spend (để sẵn terminal)</h2>
+<pre># login lấy token
+TOKEN=$(curl -s -X POST http://localhost:8080/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"identity":"demo@onespace.vn","password":"secret1"}' | python -c "import sys,json;print(json.load(sys.stdin)['accessToken'])")
+
+# playlist hiện có
+curl -s http://localhost:8080/v1/me/playlists -H "Authorization: Bearer $TOKEN"
+
+# sửa với version hiện tại (ví dụ version 1 -> 2)
+curl -s -X PUT http://localhost:8080/v1/me/playlists/&lt;id&gt; \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"name":"Demo mix","items":["v1","m1","n1"],"version":1}'
+
+# gửi lại version 1 -> 409 VERSION_CONFLICT
+curl -s -X PUT http://localhost:8080/v1/me/playlists/&lt;id&gt; \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"name":"Demo mix","items":["v1"],"version":1}'</pre>
+</div>
+
+<!-- ================= 9 ================= -->
+<div class="section">
+<h1>9. Câu hỏi thầy cô có thể hỏi – trả lời ngắn</h1>
+<table>
+<tr><th>Câu hỏi</th><th>Trả lời</th></tr>
+<tr><td>Backend có thật không hay mock?</td><td>Thật: Ktor server, DB 9 bảng, REST API, media local. App gọi HTTP; fake backend chỉ là fallback offline/debug.</td></tr>
+<tr><td>Vì sao 9 bảng?</td><td>Đủ cho user/session/content/quiz/playlist/point/mission/progress; tách ledger điểm và version để sync/idempotent.</td></tr>
+<tr><td>Offline-first hoạt động thế nào?</td><td>UI đọc Room; API refresh ghi cache; file tải lưu bộ nhớ app; outbox event chờ mạng.</td></tr>
+<tr><td>Xung đột playlist xử lý sao?</td><td>Server version; PUT version cũ → 409; SyncEngine gộp local + server, giữ thứ tự local trước, ghi version mới.</td></tr>
+<tr><td>Event gửi lặp có cộng điểm 2 lần?</td><td>Không; eventId unique, server idempotent; retry trả balance hiện tại.</td></tr>
+<tr><td>Vì sao chưa gửi SMS thật?</td><td>Cần SMS gateway/credentials; server đã làm OTP challenge/expiry/rate limit thật, demo 123456 log.</td></tr>
+<tr><td>Vì sao chưa có CDN/HLS?</td><td>Cần transcode đa bitrate + CDN; hiện serve MP4 tĩnh, đủ demo player; hướng làm HLS/DASH.</td></tr>
+<tr><td>Leaderboard sao local?</td><td>Chưa có endpoint/ranking server; local/bot để demo UI; hướng làm bảng leaderboard + chống gian lận.</td></tr>
+<tr><td>Nội dung có bản quyền?</td><td>Không; seed editorial 50×3 + media sample tự sinh, phục vụ demo.</td></tr>
+<tr><td>Bảo mật token?</td><td>Keystore AES-GCM; server chỉ lưu SHA-256; refresh rotation; access 1h/refresh 30d.</td></tr>
+<tr><td>Test gì?</td><td>Backend API, domain/data/auth/sync, screenshot, verifyArchitecture; APK build/verify.</td></tr>
+<tr><td>Điểm mạnh kiến trúc?</td><td>Module hóa, domain thuần, feature không phụ thuộc data impl; thay fake/real backend không đổi UI; guardrail tự động.</td></tr>
+<tr><td>Hạn chế lớn nhất?</td><td>Nội dung sample, OTP/CDN/OAuth cần dịch vụ ngoài; một số state (shop/pet/avatar) local; Postgres chưa test trên máy demo.</td></tr>
+</table>
+</div>
+
+<!-- ================= 10 ================= -->
+<div class="section">
+<h1>10. Phụ lục</h1>
+<h2>A. Tài khoản và lệnh nhanh</h2>
+<pre>Email: demo@onespace.vn / secret1
+SĐT:   0901234567 / secret1
+OTP:   123456
+
+cd backend
+MEDIA_DIR=media PUBLIC_BASE_URL=http://10.0.2.2:8080 ../gradlew -p . run
+curl http://localhost:8080/health
+adb install -r demo-apk/onespace-server.apk</pre>
+<h2>B. Build/APK</h2>
+<pre># build cả 2 APK
+scripts/build_demo_apks.sh
+
+# máy ít RAM
+ONESPACE_GRADLE_ARGS='-Dorg.gradle.jvmargs=-Xmx1024m -Pkotlin.daemon.jvmargs=-Xmx512m -Ponespace.minify=false' \
+  scripts/build_demo_apks.sh
+
+# APK
+demo-apk/onespace-server.apk    # real backend 10.0.2.2
+demo-apk/onespace-offline.apk   # fake backend fallback</pre>
+<h2>C. Reset DB/media</h2>
+<pre>backend/tools/reset-demo.sh          # xoá H2 + volume Postgres
+backend/tools/make-sample-media.sh media all
+# hoặc: backend/tools/make-sample-media-docker.sh media all</pre>
+<h2>D. Bằng chứng đã chạy</h2>
+<ul>
+  <li><code>./gradlew -p backend test</code> — BUILD SUCCESSFUL.</li>
+  <li><code>:core:datastore:testDebugUnitTest</code>, <code>:core:session:testDebugUnitTest</code>, <code>:data:auth:testDebugUnitTest</code> — pass.</li>
+  <li><code>:app:testDebugUnitTest</code> với <code>*ScreenshotTest*</code> — BUILD SUCCESSFUL, 46 ảnh light.</li>
+  <li>Release server/offline — BUILD SUCCESSFUL; APK verify <code>USE_FAKE_BACKEND</code>, <code>reading_positions</code>, <code>spend:</code>, ký v2.</li>
+  <li>Live server: login → catalog → <code>/media/video/v1.mp4</code> 200 → <code>/me/events</code>, <code>/me/missions/today</code>, <code>/me/progress</code>, <code>/me/playlists</code>.</li>
+  <li>Point spend: +50, -30 idempotent, overdraft 400 <code>INSUFFICIENT_POINTS</code>.</li>
+  <li>Media: 50 video + 50 audio; ffprobe H.264/AAC/MP3; GET 200.</li>
+</ul>
+<h2>E. Kết luận 30 giây</h2>
+<div class="ok">
+“OneSpace có kiến trúc 3 lớp, 23 module; backend thật với 9 bảng và 18 endpoint; app offline-first, đồng bộ điểm/mission/progress/playlist, media và quiz lấy từ server. Những phần chưa làm là SMS/CDN/OAuth/leaderboard server/đồng bộ inventory — đều cần dịch vụ hoặc hạ tầng ngoài, đã ghi rõ hướng tiếp. Phần demo hôm nay chạy hoàn toàn trên backend thật, không dùng mock.”
+</div>
+<div class="footer-note">OneSpace – kịch bản demo · ảnh từ source hiện tại (Robolectric, light) và emulator + backend thật · không sửa báo cáo môn học.</div>
+</div>
+
+</body>
+</html>
