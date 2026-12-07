@@ -19,9 +19,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -87,29 +89,23 @@ internal class NewsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     /** F-NEWS-05: convert article to audio, save to Music library. */
-    /** A news extract plays demo audio from the same verified pool the
-     *  mock music catalog uses; the article's own voice stays the TTS Nghe button. */
-    private val demoAudio = listOf(
-        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" to "9:19",
-        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" to "10:38",
-        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" to "8:36",
-        "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" to "7:33"
-    )
-
     /**
      * F-NEWS-05: reads the article aloud into an audio file and adds it to the Music library
-     * ("From your videos"). When the device has no Vietnamese voice the demo audio is saved
-     * instead; [onDone] says which one happened (true = the real reading).
+     * ("From your videos"). When the device has no Vietnamese voice, the sample reading bundled
+     * in the APK is saved instead (no network needed, so the entry still plays offline);
+     * [onDone] says which one happened (true = the real reading).
      */
     fun addExtractedAudio(articleId: String, title: String, category: String, body: String, onDone: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             val spoken = runCatching {
                 tts.synthesizeToFile(listOf(title) + body.split("\n\n").filter { it.isNotBlank() }, "article-$articleId")
             }.getOrNull()
+            val sample = if (spoken == null) tts.sampleAudioUri() else null
+            if (spoken == null && sample == null) { onDone(false); return@launch }
             val (url, duration) = if (spoken != null) {
                 val s = spoken.durationMs / 1000
                 spoken.url to "%d:%02d".format(s / 60, s % 60)
-            } else demoAudio[kotlin.math.abs(articleId.hashCode()) % demoAudio.size]
+            } else sample!! to SAMPLE_READING_DURATION
             // F-NEWS-05: only the first extraction of an article pays the bonus.
             val existing = extractedAudio.observeAll().first().any { it.videoId == articleId }
             extractedAudio.add(articleId, title, category, url, duration)
@@ -123,10 +119,19 @@ internal class NewsViewModel @Inject constructor(
         viewModelScope.launch { trackMissionAction(MissionType.READ) }
     }
 
+    /** Download taps report their real outcome; the screen toasts only what happened. */
+    private val _downloadOutcomes = MutableSharedFlow<com.example.onespace.domain.session.repository.DownloadOutcome>(extraBufferCapacity = 4)
+    val downloadOutcomes = _downloadOutcomes.asSharedFlow()
+
     fun toggleDownload(id: String, title: String = "", subtitle: String = "") {
         viewModelScope.launch {
-            if (id in downloads.value) downloadedContent.remove(id)
-            else downloadedContent.add(id, "news", title, subtitle)
+            if (id in downloads.value) {
+                downloadedContent.remove(id)
+                _downloadOutcomes.emit(com.example.onespace.domain.session.repository.DownloadOutcome(id, added = false, ok = true))
+            } else {
+                val ok = downloadedContent.add(id, "news", title, subtitle)
+                _downloadOutcomes.emit(com.example.onespace.domain.session.repository.DownloadOutcome(id, added = true, ok = ok))
+            }
         }
     }
 
@@ -167,5 +172,10 @@ internal class NewsViewModel @Inject constructor(
 
     fun setTtsVolume(volume: Float) {
         viewModelScope.launch { tts.setVolume(volume) }
+    }
+
+    private companion object {
+        /** Length of the bundled `sample_reading.mp3` in res/raw. */
+        const val SAMPLE_READING_DURATION = "0:30"
     }
 }

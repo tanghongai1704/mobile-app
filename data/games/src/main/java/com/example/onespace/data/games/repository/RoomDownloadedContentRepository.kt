@@ -18,10 +18,12 @@ internal class RoomDownloadedContentRepository(
     override fun observeByType(type: String): Flow<List<DownloadedContent>> =
         database.downloadedContentDao().observeByType(type).map(::toDomain)
 
-    override suspend fun add(contentId: String, type: String, title: String, subtitle: String) =
+    override suspend fun add(contentId: String, type: String, title: String, subtitle: String): Boolean {
         database.downloadedContentDao().upsert(
             DownloadedContentEntity(contentId, type, title, subtitle, System.currentTimeMillis())
         )
+        return true
+    }
 
     override suspend fun remove(contentId: String) =
         database.downloadedContentDao().delete(contentId)

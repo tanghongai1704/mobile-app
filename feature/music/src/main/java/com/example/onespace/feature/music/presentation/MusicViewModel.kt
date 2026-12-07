@@ -53,10 +53,19 @@ internal class MusicViewModel @Inject constructor(
             .map { list -> list.map { it.contentId }.toSet() }
             .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    /** Download taps report their real outcome; the screen toasts only what happened. */
+    private val _downloadOutcomes = MutableSharedFlow<com.example.onespace.domain.session.repository.DownloadOutcome>(extraBufferCapacity = 4)
+    val downloadOutcomes = _downloadOutcomes.asSharedFlow()
+
     fun toggleDownload(id: String, title: String = "", subtitle: String = "") {
         viewModelScope.launch {
-            if (id in downloads.value) downloadedContent.remove(id)
-            else downloadedContent.add(id, "music", title, subtitle)
+            if (id in downloads.value) {
+                downloadedContent.remove(id)
+                _downloadOutcomes.emit(com.example.onespace.domain.session.repository.DownloadOutcome(id, added = false, ok = true))
+            } else {
+                val ok = downloadedContent.add(id, "music", title, subtitle)
+                _downloadOutcomes.emit(com.example.onespace.domain.session.repository.DownloadOutcome(id, added = true, ok = ok))
+            }
         }
     }
 

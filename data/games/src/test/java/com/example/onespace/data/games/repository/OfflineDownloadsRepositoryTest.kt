@@ -22,8 +22,9 @@ class OfflineDownloadsRepositoryTest {
         val rows = MutableStateFlow<List<DownloadedContent>>(emptyList())
         override fun observeAll() = rows
         override fun observeByType(type: String) = rows.map { list -> list.filter { it.type == type } }
-        override suspend fun add(contentId: String, type: String, title: String, subtitle: String) {
+        override suspend fun add(contentId: String, type: String, title: String, subtitle: String): Boolean {
             rows.value = rows.value + DownloadedContent(contentId, type, title, subtitle)
+            return true
         }
         override suspend fun remove(contentId: String) { rows.value = rows.value.filterNot { it.contentId == contentId } }
     }
@@ -54,9 +55,9 @@ class OfflineDownloadsRepositoryTest {
         assertEquals(listOf("m1"), repository.observeByType("music").first().map { it.contentId })
     }
 
-    @Test fun failedDownloadIsNotListed() = runBlocking {
+    @Test fun failedDownloadIsNotListedAndReportsFailure() = runBlocking {
         files.failing = true
-        repository.add("v1", "video", "V", "S")
+        assertTrue(!repository.add("v1", "video", "V", "S"))
         assertTrue(repository.observeAll().first().isEmpty())
     }
 

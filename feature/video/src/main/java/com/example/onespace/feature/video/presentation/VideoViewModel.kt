@@ -120,10 +120,19 @@ internal class VideoViewModel @Inject constructor(
         .map { list -> list.map { it.contentId }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    /** Download taps report their real outcome; the screen toasts only what happened. */
+    private val _downloadOutcomes = MutableSharedFlow<com.example.onespace.domain.session.repository.DownloadOutcome>(extraBufferCapacity = 4)
+    val downloadOutcomes = _downloadOutcomes.asSharedFlow()
+
     fun toggleDownload(videoId: String, title: String = "", subtitle: String = "") {
         viewModelScope.launch {
-            if (videoId in downloads.value) downloadedContent.remove(videoId)
-            else downloadedContent.add(videoId, "video", title, subtitle)
+            if (videoId in downloads.value) {
+                downloadedContent.remove(videoId)
+                _downloadOutcomes.emit(com.example.onespace.domain.session.repository.DownloadOutcome(videoId, added = false, ok = true))
+            } else {
+                val ok = downloadedContent.add(videoId, "video", title, subtitle)
+                _downloadOutcomes.emit(com.example.onespace.domain.session.repository.DownloadOutcome(videoId, added = true, ok = ok))
+            }
         }
     }
 

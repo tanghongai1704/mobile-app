@@ -34,6 +34,21 @@ fun NavGraphBuilder.musicGraph(
             val offline by vm.offline.collectAsStateWithLifecycle()
             val favorites by vm.favorites.collectAsStateWithLifecycle()
             val downloads by vm.downloads.collectAsStateWithLifecycle()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val msgDownloadAdded = tr("Đã tải bài hát", "Song downloaded")
+            val msgDownloadRemoved = tr("Đã bỏ tải bài hát", "Download removed")
+            val msgDownloadFailed = tr("Tải thất bại — kiểm tra kết nối", "Download failed — check your connection")
+            // Report the real result (the file may fail to save when offline).
+            LaunchedEffect(vm, msgDownloadAdded, msgDownloadRemoved, msgDownloadFailed) {
+                vm.downloadOutcomes.collect { outcome ->
+                    val text = when {
+                        !outcome.ok -> msgDownloadFailed
+                        outcome.added -> msgDownloadAdded
+                        else -> msgDownloadRemoved
+                    }
+                    android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             CatalogContent(
                 state,
                 offline = offline,
@@ -102,6 +117,20 @@ fun NavGraphBuilder.musicGraph(
                 val musicVolume by session.musicVolume.collectAsStateWithLifecycle()
                 val favorites by vm.favorites.collectAsStateWithLifecycle()
                 val downloads by vm.downloads.collectAsStateWithLifecycle()
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val msgDownloadAdded = tr("Đã tải bài hát", "Song downloaded")
+                val msgDownloadRemoved = tr("Đã bỏ tải bài hát", "Download removed")
+                val msgDownloadFailed = tr("Tải thất bại — kiểm tra kết nối", "Download failed — check your connection")
+                LaunchedEffect(vm, msgDownloadAdded, msgDownloadRemoved, msgDownloadFailed) {
+                    vm.downloadOutcomes.collect { outcome ->
+                        val text = when {
+                            !outcome.ok -> msgDownloadFailed
+                            outcome.added -> msgDownloadAdded
+                            else -> msgDownloadRemoved
+                        }
+                        android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
                 NowPlayingScreen(
                     track = current,
                     playback = playback,

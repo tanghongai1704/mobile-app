@@ -139,13 +139,26 @@ class AndroidTtsEngine @Inject constructor(
         }
     }
 
-    /** Play a sample audio stream as the TTS voice. */
+    /**
+     * The demo clip ships in the APK (`res/raw/sample_reading.mp3`): the reading flow must work on
+     * an emulator without Play services, a Vietnamese voice, or any network at all.
+     */
+    override fun sampleAudioUri(): String? = runCatching {
+        androidx.media3.datasource.RawResourceDataSource.buildRawResourceUri(R.raw.sample_reading).toString()
+    }.getOrNull()
+
+    /** Play the bundled sample audio as the TTS voice. */
     private fun playFallbackAudio() {
+        val sample = sampleAudioUri()
+        if (sample == null) {
+            _state.value = _state.value.copy(isPlaying = false, error = "Máy này không có giọng đọc tiếng Việt.")
+            return
+        }
         usingFallback = true
         _state.value = _state.value.copy(isPlaying = true, error = null, totalSegments = 1, currentSegment = 0)
         val existing = fallbackPlayer
         val player = existing ?: androidx.media3.exoplayer.ExoPlayer.Builder(context).build().also { fallbackPlayer = it }
-        player.setMediaItem(androidx.media3.common.MediaItem.fromUri("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"))
+        player.setMediaItem(androidx.media3.common.MediaItem.fromUri(sample))
         if (existing == null) player.addListener(object : androidx.media3.common.Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 _state.value = _state.value.copy(isPlaying = isPlaying)

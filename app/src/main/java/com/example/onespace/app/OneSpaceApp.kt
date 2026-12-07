@@ -434,7 +434,7 @@ fun OneSpaceApp() {
                 speed = videoSpeed,
                 onCycleSpeed = coordinator::cycleVideoSpeed,
                 onToggleMute = {
-                    if (videoVolume > 0f) { lastVideoVolume = videoVolume; coordinator.setVideoVolume(0f) }
+                    if (!videoState.muted) { lastVideoVolume = videoVolume; coordinator.setVideoVolume(0f) }
                     else coordinator.setVideoVolume(lastVideoVolume.coerceAtLeast(0.2f))
                 },
                 onSeekTo = coordinator::seekVideoTo,

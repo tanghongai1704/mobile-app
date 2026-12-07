@@ -75,5 +75,5 @@ Nếu dùng bản offline, bỏ dòng 5:00 và nói: "bản này dùng backend g
 - **Mất Wi-Fi ở phòng demo**: dùng bản offline. Nội dung mẫu và backend giả nằm trong app; video/nhạc mẫu cần mạng, trừ bài đã tải về.
 - **Server không kết nối được**: app vẫn chạy từ cache Room; event nằm trong outbox và tự gửi khi có lại mạng. Chuyển sang bản offline nếu danh sách trống.
 - **OTP bị giới hạn 5 mã/giờ**: dùng đăng nhập mật khẩu (`demo@onespace.vn` / `secret1`), hoặc khởi động lại server để reset challenge/rate-limit trong bộ nhớ.
-- **Điện thoại không có giọng tiếng Việt**: TTS phát bản âm thanh mẫu (đã ghi trong README); nói rõ đây là giới hạn của máy, không phải lỗi luồng.
+- **Điện thoại không có giọng tiếng Việt**: TTS phát bản âm thanh mẫu đóng gói sẵn trong APK (`core/media/res/raw/sample_reading.mp3`) nên chạy được cả khi không có mạng; nói rõ đây là giới hạn của máy, không phải lỗi luồng.
 - **Muốn cho xem xung đột 409**: sửa playlist bằng `curl -X PUT .../v1/me/playlists/<id>` với `version` hiện tại, rồi thêm một bài vào cùng playlist trên điện thoại; log server hiện `409 Conflict` rồi `200 OK`, playlist trên server chứa cả hai thay đổi.

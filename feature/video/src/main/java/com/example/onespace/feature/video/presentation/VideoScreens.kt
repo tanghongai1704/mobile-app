@@ -638,8 +638,10 @@ internal fun VideoDetailScreen(
                 ) {
                     IconButton(onClick = onToggleMute) {
                         Icon(
-                            if (volume > 0f) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                            contentDescription = if (volume > 0f) tr("Tắt tiếng", "Mute") else tr("Bật tiếng", "Unmute"),
+                            // The engine knows whether this video is silent (e.g. muted by the
+                            // music conflict); `volume` is only the user's saved level.
+                            if (!muted) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                            contentDescription = if (!muted) tr("Tắt tiếng", "Mute") else tr("Bật tiếng", "Unmute"),
                             tint = if (audioOnly) MaterialTheme.colorScheme.onSurfaceVariant
                             else MaterialTheme.oneSpaceColors.onMedia
                         )

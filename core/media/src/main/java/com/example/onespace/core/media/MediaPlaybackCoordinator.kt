@@ -174,6 +174,13 @@ class MediaPlaybackCoordinator @Inject constructor(
         musicPlayer.clearMediaItems()
         queue = emptyList()
         _music.value = MusicPlayback()
+        // The music that forced the video mute is gone: give the video its voice back
+        // instead of leaving a silent player behind.
+        if (videoMutedByConflict && videoEngine.currentMediaItem != null) {
+            videoMutedByConflict = false
+            videoEngine.volume = videoVolume
+            syncVideoState()
+        }
     }
 
     override fun seekMusicTo(positionMs: Long) {
@@ -312,13 +319,10 @@ class MediaPlaybackCoordinator @Inject constructor(
         videoEngine.prepare()
         if (startPositionMs > 0) videoEngine.seekTo(startPositionMs)
         // A new video restarts the audio voice at the session volume.
-        // C2: when music keeps playing (pauseMusic=false), the video opens
-        // muted. Disable the music player's audio focus reaction BEFORE the
-        // video starts so it does not pause itself when the new player opens.
-        // C2: when music keeps playing (pauseMusic=false), the video opens
-        // muted. The music engine's audio focus handling resumes it on
-        // devices with a standard audio pipeline; the emulator may pause it.
-        if (!plan.pauseMusic) videoMutedByConflict = true
+        // C2: when music keeps playing (pauseMusic=false), the video opens muted.
+        // The flag belongs to THIS video only: a later video that stops the music
+        // must not inherit the mute (that left the volume slider dead).
+        videoMutedByConflict = !plan.pauseMusic
         videoEngine.volume = if (plan.pauseMusic) videoVolume else 0f
         videoEngine.play()
         syncVideoState()
@@ -348,8 +352,10 @@ class MediaPlaybackCoordinator @Inject constructor(
 
     override fun setVideoVolume(volume: Float) {
         videoVolume = volume.coerceIn(0f, 1f)
-        // The C1 conflict mute stays until a new video starts.
-        if (!videoMutedByConflict) videoEngine.volume = videoVolume
+        // An explicit volume change (the speaker button or the slider) outranks
+        // the conflict mute, otherwise "Bật tiếng" did nothing on this video.
+        videoMutedByConflict = false
+        videoEngine.volume = videoVolume
         if (videoEngine.currentMediaItem != null) syncVideoState()
     }
 

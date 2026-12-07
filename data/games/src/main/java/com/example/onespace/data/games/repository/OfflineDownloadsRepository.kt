@@ -25,14 +25,19 @@ internal class OfflineDownloadsRepository(
 
     override fun observeByType(type: String): Flow<List<DownloadedContent>> = entries.observeByType(type)
 
-    override suspend fun add(contentId: String, type: String, title: String, subtitle: String) {
+    override suspend fun add(contentId: String, type: String, title: String, subtitle: String): Boolean {
         val url = when (type) {
             "video" -> videos.observeCatalog().firstOrNull()?.firstOrNull { it.id == contentId }?.url
             "music" -> music.observeCatalog().firstOrNull()?.firstOrNull { it.id == contentId }?.url
             else -> null
         }
-        if (url != null && !files.save(contentId, url)) return // nothing playable offline: do not list it
+        if (url != null && !files.save(contentId, url)) {
+            // Nothing playable offline: do not list it, and tell the caller it failed.
+            return false
+        }
+        if (url == null && type != "news") return false
         entries.add(contentId, type, title, subtitle)
+        return true
     }
 
     override suspend fun remove(contentId: String) {

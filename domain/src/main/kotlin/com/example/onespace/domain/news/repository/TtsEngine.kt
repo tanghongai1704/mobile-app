@@ -23,6 +23,12 @@ interface TtsEngine {
      * how long it is, or null when the device cannot do it (no engine or no Vietnamese voice).
      */
     suspend fun synthesizeToFile(paragraphs: List<String>, name: String): SynthesizedAudio? = null
+
+    /**
+     * A bundled audio clip that demonstrates the reading flow when the device has no Vietnamese
+     * voice (most emulator images). It ships inside the APK, so it also works with no network.
+     */
+    fun sampleAudioUri(): String? = null
 }
 
 /** A finished text-to-speech file: a playable [url] and its length. */

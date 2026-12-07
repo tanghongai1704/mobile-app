@@ -58,8 +58,20 @@ fun NavGraphBuilder.videoGraph(
                 val msgShare = tr("Chia sẻ", "Share")
                 val msgDownloadAdded = tr("Đã thêm vào Đã tải (Hồ sơ)", "Added to Downloaded (Profile)")
                 val msgDownloadRemoved = tr("Đã bỏ khỏi Đã tải", "Removed from Downloaded")
+                val msgDownloadFailed = tr("Tải thất bại — kiểm tra kết nối", "Download failed — check your connection")
                 val msgWatchLaterRemoved = tr("Đã bỏ khỏi Xem sau", "Removed from Watch later")
                 val msgWatchLaterAdded = tr("Đã thêm vào Xem sau", "Added to Watch later")
+                // Confirm a download only after the file is really saved.
+                LaunchedEffect(vm, msgDownloadAdded, msgDownloadRemoved, msgDownloadFailed) {
+                    vm.downloadOutcomes.collect { outcome ->
+                        val text = when {
+                            !outcome.ok -> msgDownloadFailed
+                            outcome.added -> msgDownloadAdded
+                            else -> msgDownloadRemoved
+                        }
+                        android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
                 val actions = remember(downloads, shareTemplate, msgShare, msgDownloadAdded, msgDownloadRemoved) {
                     VideoCardActions(
                         downloaded = { it.id in downloads },
@@ -72,11 +84,6 @@ fun NavGraphBuilder.videoGraph(
                         },
                         onToggleDownload = { v ->
                             vm.toggleDownload(v.id, v.title, v.creator + " · " + v.duration)
-                            android.widget.Toast.makeText(
-                                context,
-                                if (v.id !in downloads) msgDownloadAdded else msgDownloadRemoved,
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
                         },
                         onAddToPlaylist = { saveTarget = it }
                     )
@@ -226,12 +233,24 @@ fun NavGraphBuilder.videoGraph(
                 // Strings used inside click callbacks are resolved here, in composition.
                 val msgDownloadAdded = tr("Đã thêm vào Đã tải (Hồ sơ)", "Added to Downloaded (Profile)")
                 val msgDownloadRemoved = tr("Đã bỏ khỏi Đã tải", "Removed from Downloaded")
+                val msgDownloadFailed = tr("Tải thất bại — kiểm tra kết nối", "Download failed — check your connection")
                 val shareTemplate = tr("Xem \"%s\" trên OneSpace", "Watch \"%s\" on OneSpace")
                 val msgShare = tr("Chia sẻ", "Share")
                 val msgWatchLaterRemoved = tr("Đã bỏ khỏi Xem sau", "Removed from Watch later")
                 val msgWatchLaterAdded = tr("Đã thêm vào Xem sau", "Added to Watch later")
                 val msgMp3Saved = tr("Đã lưu vào thư viện Nhạc (mục Từ video của bạn)", "Saved to your Music library (From your videos)")
                 val context = androidx.compose.ui.platform.LocalContext.current
+                // The player screen reports downloads too (the card toast lives on the feed).
+                LaunchedEffect(vm, msgDownloadAdded, msgDownloadRemoved, msgDownloadFailed) {
+                    vm.downloadOutcomes.collect { outcome ->
+                        val text = when {
+                            !outcome.ok -> msgDownloadFailed
+                            outcome.added -> msgDownloadAdded
+                            else -> msgDownloadRemoved
+                        }
+                        android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
                 VideoDetailScreen(
                     video = video,
                     related = relatedList,
@@ -260,7 +279,9 @@ fun NavGraphBuilder.videoGraph(
                     volume = volume,
                     onVolume = session::setVideoVolume,
                     onToggleMute = {
-                        if (volume > 0f) { lastVolume = volume; session.setVideoVolume(0f) }
+                        // Judge by the engine, not by the saved level: a conflict-muted
+                        // video must unmute on the first tap.
+                        if (!playback.muted) { lastVolume = volume; session.setVideoVolume(0f) }
                         else session.setVideoVolume(lastVolume.coerceAtLeast(0.2f))
                     },
                     quality = quality,
@@ -275,11 +296,6 @@ fun NavGraphBuilder.videoGraph(
                                 v.title,
                                 v.creator + " · " + v.duration
                             )
-                            android.widget.Toast.makeText(
-                                context,
-                                if (v.id !in downloads) msgDownloadAdded else msgDownloadRemoved,
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
                         }
                     },
                     // F-VID-10: holding the video opens this confirm, not a button.
